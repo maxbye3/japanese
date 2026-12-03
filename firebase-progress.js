@@ -13,6 +13,7 @@ const retry = document.querySelector('#cloud-retry');
 const logout = document.querySelector('#cloud-sign-out');
 let owner = false, saving = false, error = '';
 bar.hidden = false;
+login.disabled = false;
 function render() {
   const count = queue.pending().length;
   login.hidden = owner;
@@ -29,6 +30,7 @@ async function flush() {
   saving = true; error = ''; render();
   try {
     for (const record of queue.pending()) {
+      if (!owner) break;
       await runTransaction(db, async transaction => {
         const snapshot = await transaction.get(target);
         const current = snapshot.data()?.correctAnswers?.[record.category]?.[record.id];

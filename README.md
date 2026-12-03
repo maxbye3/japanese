@@ -84,3 +84,23 @@ Listening now uses only the new Hard N5 bank; the older N4 and short N5 listenin
 The shared calendar has **AI investment**, **Quiet moment**, and **Exercised** buttons. Each awards its own stamp once per local day and contributes to the shared streak. The exercise button reads “work out. 15 mins or more a day of unadulterated shred.” and awards a dumbbell stamp. Check-ins persist under `practice-checkins-v1`, survive Japanese resets, and become available again on the next local day.
 
 Exercise tracking is manual again. Calendar no longer requests album counts. Previously earned manual and cached automatic exercise stamps are preserved. The unused album-check endpoint and helpers remain in the repository, but no scheduled or calendar-triggered checks run.
+
+## Correct answers in Firebase
+
+The Japanese page saves future correct katakana, listening, and kanji grades to the existing Firestore document `japanese/japan` in project `maxbye-b0852`. Sign in on each browser with the same owner Google account used by Todos. Practice, calendar stamps, drafts, and collectibles retain their existing local storage keys.
+
+The document's `correctAnswers` map has `katakana`, `listening`, and `kanji` maps keyed by the stable exercise ID. Each record contains the Japanese text, meaning, reading (when available), typed answer, attempt ID, timestamps, correctness, and whether kanji help revealed the meaning. Grading corrections update the matching attempt; a corrected wrong answer has `correct: false`. A delayed device cannot replace a newer result. Writes merge individual records and preserve unrelated document fields and other devices' answers.
+
+Only future graded answers are sent; opening the page does not upload past browser history. Unconfirmed updates wait in `japanese-cloud-answer-outbox-v1` and are removed only after Firebase confirms a successful transaction. Signed-out and offline browsers keep the queue for the next sign-in/reconnection. The page reports pending updates and offers a retry after errors. Clearing browser storage before a queued update syncs removes that pending update.
+
+Firebase Authentication must have Google sign-in enabled and the production host `maxbye.co` in its authorized domains. For owner-only access, add this match **inside the existing** `/databases/{database}/documents` block, preserving all other application rules:
+
+```
+match /japanese/japan {
+  allow read, write: if request.auth != null
+    && request.auth.token.email_verified == true
+    && request.auth.token.email == 'maxbye@gmail.com';
+}
+```
+
+Client checks do not replace these server rules. The signed-in browser's status and a confirmed record in the Firebase console are the final end-to-end verification. Run `node --test tests/cloud-answers.test.cjs` for the sync queue, owner authentication, document merge, retry, and grading integration checks.
