@@ -21,7 +21,7 @@
 .answer-win[hidden] { display: none; }
 .answer-win.is-learning { background: #d84740; }
 .answer-win-copy { display: grid; min-width: 0; gap: 5px; }
-.answer-win-label { font-family: ui-sans-serif, system-ui, sans-serif; font-size: clamp(1.3rem, 4vw, 1.7rem); font-weight: 900; line-height: 1; letter-spacing: .035em; text-transform: uppercase; }
+.answer-win-label { font-family: inherit; font-size: clamp(1.3rem, 4vw, 1.7rem); font-weight: 800; line-height: 1.2; }
 .answer-win-detail { max-width: 32rem; font-size: 1rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
 .answer-win-icon { flex: 0 0 auto; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 3.4rem; font-weight: 900; line-height: 1; }
 .play-win { animation: answer-win-bounce-in .45s ease-out both; }
