@@ -52,7 +52,7 @@ function element() {
   return item;
 }
 
-function launch({ saved = new Map(), clock = { now: localDay(0) }, random = 0.37, voice = 'ja-JP', speech = true, autoFinishSpeech = true } = {}) {
+function launch({ cloud, saved = new Map(), clock = { now: localDay(0) }, random = 0.37, voice = 'ja-JP', speech = true, autoFinishSpeech = true } = {}) {
   const tags = [...html.matchAll(/<[^>]*\bid="([^"]+)"[^>]*>/g)];
   const els = Object.fromEntries(tags.map((match) => {
     const item = element();
@@ -120,6 +120,7 @@ function launch({ saved = new Map(), clock = { now: localDay(0) }, random = 0.37
     setTimeout: (callback) => { const id = ++timeoutId; timeouts.set(id, callback); return id; },
     clearTimeout: (id) => timeouts.delete(id),
   });
+  window.JapaneseCloud = cloud;
   if (speech) Object.assign(window, { speechSynthesis: synth, SpeechSynthesisUtterance: Utterance });
   const context = vm.createContext({
     document, window, localStorage: storage, Date: ClockDate, Intl, Event,

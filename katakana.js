@@ -1036,6 +1036,7 @@
     const answer = session.answers.at(-1);
     if (!answer) return;
     answer.gotIt = !answer.gotIt;
+    window.JapaneseCloud?.record('listening', PHRASES.find(entry => entry.id === answer.id), answer, answer.gotIt);
     answer.manuallyGraded = true;
     state.listeningReview = state.listeningReview.filter((entry) => entry && entry.id !== answer.id);
     if (!answer.gotIt) state.listeningReview.push({ id: answer.id, translation: answer.translation });
@@ -1121,7 +1122,9 @@
     const phrase = currentListeningPhrase();
     if (!phrase) return;
     const session = getListeningSession();
-    session.answers.push({ id: phrase.id, translation: listeningAttempt, gotIt });
+    const answer = { id: phrase.id, translation: listeningAttempt, gotIt };
+    window.JapaneseCloud?.record('listening', phrase, answer, gotIt);
+    session.answers.push(answer);
     if (session.answers.length === LISTENING_SIZE && !state.listeningCompletedDays.includes(session.date)) {
       state.listeningCompletedDays.push(session.date);
     }
@@ -1212,6 +1215,7 @@
     const correct = word.answers.some((answer) => normalize(answer) === normalize(elements.answerInput.value));
     const reviewing = Boolean(state.currentQuestion?.review);
     state.lastKatakanaGrade = { date: today, wordId: word.id, givenAnswer: elements.answerInput.value.trim(), correct, reviewing, showResult: false };
+    window.JapaneseCloud?.record('katakana', word, state.lastKatakanaGrade, state.lastKatakanaGrade.correct);
     state.wrongAnswers = state.wrongAnswers.filter((answer) => answer && answer.wordId !== word.id);
     if (correct) {
       getToday().correct += 1;
@@ -1240,6 +1244,7 @@
     const day = getToday();
     day.correct = Math.max(0, day.correct + (grade.correct ? 1 : -1));
     day.completed = day.correct >= QUEST_SIZE;
+    window.JapaneseCloud?.record('katakana', word, state.lastKatakanaGrade, state.lastKatakanaGrade.correct);
     state.wrongAnswers = state.wrongAnswers.filter((answer) => answer && answer.wordId !== word.id);
     if (!grade.correct) state.wrongAnswers.push({ wordId: word.id, givenAnswer: grade.givenAnswer });
     saveState();

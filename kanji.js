@@ -635,6 +635,7 @@
         const translation = elements.input.value.trim();
         if (!translation && !dontKnow) return;
         const answer = makeAnswer(sign, translation);
+        window.JapaneseCloud?.record('kanji', sign, answer, answer.correct);
         answer.dailyReviewIndex = day.reviewAnswers.length;
         day.reviewAnswers.push(answer);
         round.answers.push(answer);
@@ -663,6 +664,7 @@
     const translation = elements.input.value.trim();
     if (!translation && !dontKnow) return;
     const answer = makeAnswer(sign, translation);
+    window.JapaneseCloud?.record('kanji', sign, answer, answer.correct);
     day.answers.push(answer);
     day.currentId = null;
     state.lastGrade = { date: day.date, reviewing: false, answer };
@@ -684,6 +686,7 @@
     if (!correctionTarget) return;
     const { answer, reviewing } = correctionTarget;
     answer.correct = !answer.correct;
+    window.JapaneseCloud?.record('kanji', SIGNS.find(entry => entry.id === answer.id), answer, answer.correct);
     answer.manuallyGraded = true;
     state.lastGrade = { date: state.day.date, reviewing, answer };
     state.review = state.review.filter((entry) => entry && entry.id !== answer.id);

@@ -3,11 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f7f3eb" />
+    <meta name="theme-color" content="#2c3e50" />
     <title>Max's Japanese Listening Website</title>
     <link rel="stylesheet" href="katakana.css?v=listening-controls-2" />
     <link rel="stylesheet" href="practice-switcher.css?v=1" />
-  </head>
+    <link rel="stylesheet" href="app-ui.css?v=1" />
+</head>
   <body>
     <div id="answer-win" class="answer-win" role="status" aria-live="polite" hidden></div>
     <main class="app-shell">
@@ -22,6 +23,13 @@
         <a href="./" aria-current="page"><span class="practice-switch-icon" aria-hidden="true">カ</span><span>Japanese</span></a>
         <a href="gettysburg/"><span class="practice-switch-icon" aria-hidden="true"><img src="gettysburg/top-hat.svg" width="26" height="26" alt="" /></span><span>Gettysburg Address</span></a>
       </nav>
+
+      <aside id="cloud-status" class="cloud-status" aria-label="Answer sync" hidden>
+        <span id="cloud-status-text" role="status" aria-live="polite">Connecting to Firebase…</span>
+        <button id="cloud-sign-in" type="button">Sign in</button>
+        <button id="cloud-retry" type="button" hidden>Retry sync</button>
+        <button id="cloud-sign-out" type="button" hidden>Sign out</button>
+      </aside>
 
       <nav class="view-tabs" aria-label="Practice views">
         <button class="view-tab is-active" type="button" data-view="quest" aria-selected="true">Katakana</button>
@@ -307,7 +315,7 @@
 
 
       <footer class="site-footer">
-        <span>Progress stays on this device.<br />Kanji meanings: <a href="https://www.edrdg.org/wiki/KANJIDIC_Project.html">KANJIDIC2 / EDRDG</a> · <a href="https://www.edrdg.org/edrdg/licence.html">CC BY-SA 4.0</a>.</span>
+        <span>Practice progress stays on this device. Correct answers sync when signed in.<br />Kanji meanings: <a href="https://www.edrdg.org/wiki/KANJIDIC_Project.html">KANJIDIC2 / EDRDG</a> · <a href="https://www.edrdg.org/edrdg/licence.html">CC BY-SA 4.0</a>.</span>
         <button class="reset-button" id="reset-progress" type="button">Reset katakana &amp; listening</button>
       </footer>
     </main>
@@ -338,6 +346,8 @@
       <span id="kanji-tooltip-meaning"></span>
       <small>Character meaning — a word’s meaning can differ.</small>
     </div>
+    <script src="cloud-answers.js?v=1"></script>
+    <script type="module" src="firebase-progress.js?v=1"></script>
     <script src="practice-ui.js?v=shared-calendar-3"></script>
     <script src="kanji-meanings.js?v=hard-n5-1"></script>
     <script src="kanji-tooltips.js?v=kanji-tooltips"></script>
@@ -346,7 +356,7 @@
     <script src="gacha.js?v=daily-checkins-1"></script>
     <script src="exercise-album-config.js?v=live-1"></script>
     <script src="exercise-album.js?v=live-1"></script>
-    <script src="katakana.js?v=retrospective-correction-1"></script>
-    <script src="kanji.js?v=retrospective-correction-1"></script>
+    <script src="katakana.js?v=cloud-answers-1"></script>
+    <script src="kanji.js?v=cloud-answers-1"></script>
   </body>
 </html>
