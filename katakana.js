@@ -1134,6 +1134,7 @@
     renderListening();
     refreshCalendar();
     if (gotIt) window.PracticeUI.win();
+    else window.PracticeUI.notice(phrase.meaning);
     if (session.answers.length === LISTENING_SIZE) elements.listeningRestart.focus();
     else elements.listeningPlay.focus();
   }
@@ -1227,7 +1228,7 @@
     renderQuestion();
     window.JapaneseAudio.speak(word.kana);
     if (correct) window.PracticeUI.win();
-    else window.PracticeUI.notice(`${word.kana} = ${word.english} · saved for review`);
+    else window.PracticeUI.notice(`${word.kana} = ${word.english}`);
   }
 
   elements.gradeOverride.addEventListener('click', () => {

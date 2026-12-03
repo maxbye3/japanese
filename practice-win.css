@@ -1,7 +1,36 @@
-
-.answer-win { position: fixed; z-index: 100; top: 20px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); text-align: center; padding: 18px 28px; border-radius: 24px; background: #225943; color: #fff8dc; box-shadow: 0 8px 32px #22594344; font-size: 1.4rem; font-weight: 800; pointer-events: none; }
-.play-win { animation: answer-win-pop 1.3s ease both; }
-@keyframes answer-win-pop { 0% { transform: translate(-50%, -30px) scale(.65); opacity: 0; } 20% { transform: translate(-50%, 0) scale(1.12); opacity: 1; } 40%, 80% { transform: translate(-50%, 0) scale(1); opacity: 1; } 100% { transform: translate(-50%, -12px); opacity: 0; } }
+.answer-win {
+  position: fixed;
+  z-index: 1000;
+  inset: auto auto max(24px, env(safe-area-inset-bottom)) 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 18px 30px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(110deg, #b9cd18, #35a744 65%);
+  color: #fff;
+  box-shadow: 0 8px 28px rgb(32 59 57 / 22%);
+  text-align: center;
+  pointer-events: none;
+}
+.answer-win[hidden] { display: none; }
+.answer-win.is-learning { background: linear-gradient(110deg, #ffb820, #ed1727 65%); }
+.answer-win-copy { display: grid; min-width: 0; gap: 5px; }
+.answer-win-label { font-family: Impact, 'Arial Narrow', sans-serif; font-size: clamp(1.8rem, 5vw, 2.5rem); font-weight: 900; line-height: 1; letter-spacing: .035em; text-transform: uppercase; }
+.answer-win-detail { max-width: 32rem; font-size: 1rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; text-shadow: 0 1px 3px rgb(0 0 0 / 35%); }
+.answer-win-icon { flex: 0 0 auto; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 3.4rem; font-weight: 900; line-height: 1; }
+.play-win { animation: answer-win-pop .25s ease-out both; }
+@keyframes answer-win-pop {
+  from { transform: translate(-50%, 12px) scale(.95); opacity: 0; }
+  to { transform: translate(-50%, 0) scale(1); opacity: 1; }
+}
+@media (max-width: 480px) {
+  .answer-win { gap: 16px; padding: 16px 22px; }
+  .answer-win-icon { font-size: 2.7rem; }
+}
 @media (prefers-reduced-motion: reduce) { .play-win { animation: none; } }
-
-.answer-win.is-learning { background: #f7f3eb; color: #403c34; font-size: 1.05rem; border: 1px solid #d9d2c3; }

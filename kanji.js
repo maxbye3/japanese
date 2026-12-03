@@ -645,7 +645,7 @@
         if (round.index + 1 < round.ids.length) round.index += 1;
         else state.reviewSession = null;
         if (answer.correct) window.PracticeUI.win();
-        else window.PracticeUI.notice(`${sign.text} = ${sign.meaning} · saved for review`);
+        else window.PracticeUI.notice(`${sign.text} = ${sign.meaning}`);
       }
       save();
       render();
@@ -671,7 +671,7 @@
     render();
     window.JapaneseAudio.speak(sign.reading);
     if (answer.correct) window.PracticeUI.win();
-    else window.PracticeUI.notice(`${sign.text} = ${sign.meaning} · saved for review`);
+    else window.PracticeUI.notice(`${sign.text} = ${sign.meaning}`);
   }
   elements.form.addEventListener('submit', submitAnswer);
   document.querySelector('#kanji-dont-know').addEventListener('click', (event) => { elements.input.value = ''; submitAnswer(event, true); });

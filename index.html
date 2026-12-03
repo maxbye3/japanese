@@ -5,11 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f7f3eb" />
     <title>Max's Japanese Listening Website</title>
-    <link rel="stylesheet" href="katakana.css?v=listening-controls-2" />
+    <link rel="stylesheet" href="katakana.css?v=fixed-feedback-1" />
+    <link rel="stylesheet" href="practice-win.css?v=fixed-feedback-1" />
     <link rel="stylesheet" href="practice-switcher.css?v=1" />
   </head>
   <body>
-    <div id="answer-win" class="answer-win" role="status" aria-live="polite" hidden></div>
+    <div id="answer-win" class="answer-win" role="status" aria-live="polite" aria-atomic="true" hidden></div>
     <main class="app-shell">
       <header class="site-header">
         <a class="brand" href="index.html" aria-label="Max's Japanese Listening Website home">
@@ -338,7 +339,7 @@
       <span id="kanji-tooltip-meaning"></span>
       <small>Character meaning — a word’s meaning can differ.</small>
     </div>
-    <script src="practice-ui.js?v=shared-calendar-3"></script>
+    <script src="practice-ui.js?v=fixed-feedback-1"></script>
     <script src="kanji-meanings.js?v=hard-n5-1"></script>
     <script src="kanji-tooltips.js?v=kanji-tooltips"></script>
     <script src="japanese-audio.js?v=nanami-1"></script>
@@ -346,7 +347,7 @@
     <script src="gacha.js?v=daily-checkins-1"></script>
     <script src="exercise-album-config.js?v=live-1"></script>
     <script src="exercise-album.js?v=live-1"></script>
-    <script src="katakana.js?v=retrospective-correction-1"></script>
-    <script src="kanji.js?v=retrospective-correction-1"></script>
+    <script src="katakana.js?v=fixed-feedback-1"></script>
+    <script src="kanji.js?v=fixed-feedback-1"></script>
   </body>
 </html>
