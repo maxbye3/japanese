@@ -91,3 +91,24 @@ test('real new kanji and review grading both call the cloud recorder',()=>{
  app.els['kanji-input'].value=sign.answers[0];app.els['kanji-form'].listeners.submit({preventDefault(){}});
  assert.equal(records.at(-1)[0],'kanji');assert.equal(records.at(-1)[1].id,sign.id);assert.equal(records.at(-1)[3],true);
 });
+test('unavailable browser storage keeps answers in memory without interrupting practice',()=>{
+ const env=environment();env.context.localStorage.setItem=()=>{throw Error('blocked')};
+ assert.doesNotThrow(()=>env.context.JapaneseCloud.record('katakana',words[0],{},true));
+ assert.equal(env.context.JapaneseCloud.pending().length,1);assert.equal(env.context.JapaneseCloud.storageError,true);
+});
+test('a delayed record does not replace a newer device result',async()=>{
+ const env=environment(),q=env.context.JapaneseCloud;
+ q.record('katakana',words[0],{},true);const firebase=connect(env);
+ firebase.data.correctAnswers.katakana={[words[0].id]:{correct:true,attemptId:'newer-device',updatedAt:'2999-01-01T00:00:00.000Z'}};
+ firebase.signIn();await settle();
+ assert.equal(firebase.data.correctAnswers.katakana[words[0].id].attemptId,'newer-device');assert.equal(firebase.writes,0);assert.equal(q.pending().length,0);
+});
+test('offline grading waits for reconnection and keeps existing progress and stamp keys untouched',async()=>{
+ const saved=new Map([['katakana-quest-progress-v1','existing-progress'],['practice-checkins-v1','existing-stamps']]);
+ const env=environment(saved),firebase=connect(env);env.context.navigator.onLine=false;firebase.signIn();
+ env.context.JapaneseCloud.record('listening',{id:'phrase',japanese:'日本語',meaning:'Japanese'}, {translation:'Japanese'},true);
+ await settle();assert.equal(firebase.writes,0);assert.equal(env.context.JapaneseCloud.pending().length,1);
+ env.context.navigator.onLine=true;env.context.dispatchEvent({type:'online'});await settle();
+ assert.equal(firebase.data.correctAnswers.listening.phrase.correct,true);assert.equal(env.context.JapaneseCloud.pending().length,0);
+ assert.equal(saved.get('katakana-quest-progress-v1'),'existing-progress');assert.equal(saved.get('practice-checkins-v1'),'existing-stamps');
+});
