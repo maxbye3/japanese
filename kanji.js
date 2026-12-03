@@ -399,7 +399,7 @@
       .filter((id) => SIGNS.some((sign) => sign.id === id));
     if (!ids.length) return;
     state.reviewSession = { ids, answers: [], index: 0 };
-    state.lastGrade = null;
+    // Keep today's previous grade correctable when returning to review.
     // Resume new practice at the next unanswered sign after the review round.
     if (state.day && state.day.answers.some((answer) => answer.id === state.day.currentId)) {
       state.day.currentId = null;
@@ -512,8 +512,8 @@
     const answer = grade.reviewing ? list[grade.answer.dailyReviewIndex] : list.find((entry) => entry.id === grade.answer.id);
     if (!answer) { elements['grade-override'].hidden = true; return; }
     correctionTarget = { answer, reviewing: grade.reviewing };
-    elements['grade-override'].textContent = 'I got that last one wrong';
-    elements['grade-override'].setAttribute('aria-label', 'I got that last one wrong: ' + answer.id);
+    elements['grade-override'].textContent = answer.correct ? 'I got the last one wrong' : 'I got the last one right';
+    elements['grade-override'].setAttribute('aria-label', elements['grade-override'].textContent + ': ' + answer.id);
   }
 
   function renderSign(sign, answered, reviewing) {
@@ -683,7 +683,7 @@
     }
     if (!correctionTarget) return;
     const { answer, reviewing } = correctionTarget;
-    answer.correct = false;
+    answer.correct = !answer.correct;
     answer.manuallyGraded = true;
     state.lastGrade = { date: state.day.date, reviewing, answer };
     state.review = state.review.filter((entry) => entry && entry.id !== answer.id);

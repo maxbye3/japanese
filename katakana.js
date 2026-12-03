@@ -777,7 +777,7 @@
     const word = correctableKatakanaWord();
     elements.gradeOverride.hidden = !word;
     if (word) {
-      elements.gradeOverride.textContent = 'I got that last one wrong';
+      elements.gradeOverride.textContent = state.lastKatakanaGrade.correct ? 'I got the last one wrong' : 'I got the last one right';
       elements.gradeOverride.setAttribute('aria-label', `${elements.gradeOverride.textContent}: ${word.kana}`);
     }
   }
@@ -1024,7 +1024,7 @@
     // Keep 'I don’t know' full width before a grade exists; split the row for a correction.
     elements.listeningAssistActions.classList.toggle('has-correction', Boolean(answer) && !elements.listeningNotSure.hidden);
     if (answer) {
-      elements.listeningGradeOverride.textContent = answer.gotIt ? 'I got that last one wrong' : 'I got that last one right';
+      elements.listeningGradeOverride.textContent = answer.gotIt ? 'I got the last one wrong' : 'I got the last one right';
       const phrase = PHRASES.find((entry) => entry.id === answer.id);
       elements.listeningGradeOverride.setAttribute('aria-label', elements.listeningGradeOverride.textContent + ': ' + phrase.meaning);
     }
@@ -1235,8 +1235,7 @@
     const word = correctableKatakanaWord();
     if (!word) return;
     const grade = state.lastKatakanaGrade;
-    if (!grade.correct) return;
-    grade.correct = false;
+    grade.correct = !grade.correct;
     grade.manuallyGraded = true;
     const day = getToday();
     day.correct = Math.max(0, day.correct + (grade.correct ? 1 : -1));

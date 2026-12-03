@@ -16,10 +16,11 @@ test('katakana advances immediately; correction changes only the last grade and 
  assert.equal(app.els['answer-input'].value,'draft');
  assert.equal(app.state().days['2026-10-16'].correct,0);
  assert.equal(app.state().wrongAnswers[0].wordId,'word-1');
- click(app,'katakana-grade-override');assert.equal(app.state().days['2026-10-16'].correct,0);
+ click(app,'katakana-grade-override');assert.equal(app.state().days['2026-10-16'].correct,1);
+ assert.equal(app.state().wrongAnswers.length,0);
  app=launch({saved:app.saved,random:0});
  assert.equal(app.els['kana-word'].textContent,'アニメ');
- click(app,'katakana-dont-know');assert.equal(app.state().wrongAnswers.length,2);
+ click(app,'katakana-dont-know');assert.equal(app.state().wrongAnswers.length,1);
  assert.equal(app.state().currentQuestion.wordId,'word-3');
 });
 test('kanji auto advances; correction survives reload and only affects the previous answer',()=>{
@@ -79,4 +80,67 @@ test('kanji reviews advance once and a previous correction preserves the next re
  assert.equal(app.kanjiState().day.reviewAnswers[0].correct,false);
  click(app,'kanji-dont-know');assert.equal(app.kanjiState().reviewSession,null);
  assert.equal(app.kanjiState().day.reviewAnswers.length,2);
+});
+
+test('katakana wrong-to-right correction survives reload and toggles without consuming the next word',()=>{
+ let app=launch({random:0});click(app,'katakana-dont-know');
+ assert.equal(app.els['katakana-grade-override'].textContent,'I got the last one right');
+ app=launch({saved:app.saved,random:0});
+ const current=app.state().currentQuestion;const used=app.state().usedWords;
+ app.els['answer-input'].value='draft';click(app,'katakana-grade-override');
+ assert.equal(app.els['katakana-grade-override'].textContent,'I got the last one wrong');
+ assert.equal(app.state().days['2026-10-16'].correct,1);
+ assert.equal(app.state().wrongAnswers.length,0);
+ assert.equal(app.els['answer-input'].value,'draft');
+ assert.deepEqual(app.state().currentQuestion,current);assert.deepEqual(app.state().usedWords,used);
+ click(app,'katakana-grade-override');
+ assert.equal(app.state().days['2026-10-16'].correct,0);
+ assert.equal(app.state().wrongAnswers.length,1);
+ assert.equal(app.els['katakana-grade-override'].textContent,'I got the last one right');
+});
+
+test('kanji wrong-to-right correction persists without changing the next question or attempt count',()=>{
+ let app=launch({random:0});app.tabs[2].listeners.click();click(app,'kanji-dont-know');
+ assert.equal(app.els['kanji-grade-override'].textContent,'I got the last one right');
+ app=launch({saved:app.saved,random:0});app.tabs[2].listeners.click();
+ const current=app.kanjiState().day.currentId;
+ const sign=app.els['kanji-sign'].textContent;
+ app.els['kanji-input'].value='draft';click(app,'kanji-grade-override');
+ assert.equal(app.kanjiState().day.answers[0].correct,true);
+ assert.equal(app.kanjiState().day.answers.length,1);
+ assert.equal(app.els['kanji-sign'].textContent,sign);
+ assert.equal(app.kanjiState().review.length,0);
+ assert.equal(app.kanjiState().day.currentId,current);
+ assert.equal(app.els['kanji-input'].value,'draft');
+ assert.equal(app.els['kanji-grade-override'].textContent,'I got the last one wrong');
+ click(app,'kanji-grade-override');
+ assert.equal(app.kanjiState().day.answers[0].correct,false);
+ assert.equal(app.kanjiState().review.length,1);
+});
+
+test('correcting a missed kanji retest updates only that attempt and respects meaning reveals',()=>{
+ const saved=new Map([[kanjiKey,JSON.stringify({review:[{id:'水'},{id:'火'}],usedIds:['水','火']})]]);
+ const app=launch({saved,random:0});app.tabs[2].listeners.click();
+ click(app,'kanji-hint-button');click(app,'kanji-hint-button');click(app,'kanji-hint-button');
+ click(app,'kanji-dont-know');
+ const sign=app.els['kanji-sign'].textContent;
+ click(app,'kanji-grade-override');
+ assert.equal(app.kanjiState().day.reviewAnswers[0].correct,true);
+ assert.equal(app.kanjiState().day.reviewAnswers[0].assisted,true);
+ assert.equal(app.kanjiState().day.reviewAnswers.length,1);
+ assert.equal(app.kanjiState().review.some(a=>a.id==='水'),true);
+ assert.equal(app.kanjiState().dailyStats['2026-10-16'].correct,0);
+ assert.equal(app.els['kanji-sign'].textContent,sign);
+});
+
+test('katakana correction can award and remove the tenth-correct stamp without losing older stamps',()=>{
+ const saved=new Map([[key,JSON.stringify({days:{'2026-10-15':{correct:10,completed:true},'2026-10-16':{correct:9,completed:false}}})]]);
+ const app=launch({saved,random:0});click(app,'katakana-dont-know');
+ click(app,'katakana-grade-override');
+ assert.equal(app.state().days['2026-10-16'].completed,true);
+ assert.equal(app.els['nav-stamp-count'].textContent,'2');
+ click(app,'katakana-grade-override');
+ assert.equal(app.state().days['2026-10-16'].completed,false);
+ assert.equal(app.state().days['2026-10-15'].completed,true);
+ assert.equal(app.els['nav-stamp-count'].textContent,'1');
 });
