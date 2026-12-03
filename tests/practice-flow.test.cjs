@@ -61,16 +61,14 @@ test('beginner-heavy daily listening remains distinct and stable on reload',()=>
  assert.equal(new Set(ids).size,10);assert.ok(ids.every(id=>id.startsWith('n5-')));
  assert.deepEqual(launch({saved:app.saved,random:.9}).state().listeningSession.phraseIds,ids);
 });
-test('shared calendar retains old completion hats and new activity hats with Japanese stamps',()=>{
+test('opening practice preserves calendar check-ins, activity hats and collectibles',()=>{
  const saved=new Map([
+ ['practice-checkins-v1',JSON.stringify({exercised:['2026-10-15']})],
  ['gettysburg-activity-v1',JSON.stringify({'2026-10-16':true})],
- ['gettysburg-practice-v1',JSON.stringify({completions:[{date:'2026-10-15'}]})],
- [key,JSON.stringify({days:{'2026-10-16':{completed:true,correct:10}}})],
+ ['katakana-quest-gacha-v1',JSON.stringify({bestStreak:14})],
  ]);
- const app=launch({saved});app.tabs[3].listeners.click();
- assert.equal(app.els['stamp-total'].textContent,'3');
- const cell=app.els['calendar-grid'].children.find(c=>c.dataset.date==='2026-10-16');
- assert.match(cell.textContent,/🎩/);assert.match(cell.textContent,/カ/);
+ const before=new Map(saved);launch({saved});
+ for(const [name,value] of before) assert.equal(saved.get(name),value);
 });
 test('kanji reviews advance once and a previous correction preserves the next review',()=>{
  const day='2026-10-16';const saved=new Map([[kanjiKey,JSON.stringify({review:[{id:'水'},{id:'火'}],usedIds:['水','火']})]]);
@@ -138,9 +136,7 @@ test('katakana correction can award and remove the tenth-correct stamp without l
  const app=launch({saved,random:0});click(app,'katakana-dont-know');
  click(app,'katakana-grade-override');
  assert.equal(app.state().days['2026-10-16'].completed,true);
- assert.equal(app.els['nav-stamp-count'].textContent,'2');
  click(app,'katakana-grade-override');
  assert.equal(app.state().days['2026-10-16'].completed,false);
  assert.equal(app.state().days['2026-10-15'].completed,true);
- assert.equal(app.els['nav-stamp-count'].textContent,'1');
 });

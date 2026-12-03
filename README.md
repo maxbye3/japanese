@@ -1,6 +1,10 @@
-# Max's Japanese Listening Website
+# Japanese practice
 
-A tiny, browser-only site for katakana, Japanese listening, and everyday kanji practice.
+Practice katakana, Hard N5 listening, and everyday kanji at https://maxbye.co/japanese/.
+
+The calendar is a separate app at https://maxbye.co/cal/ ([source](https://github.com/maxbye3/cal)). Both apps use the existing browser storage keys on maxbye.co. Japanese stamps, Gettysburg hats, check-ins, and capsules remain available. The old `#calendar` URL redirects there. Japanese no longer loads the calendar or capsule UI.
+
+Sign-in controls are in the footer. Correct answers still sync to the existing Firebase document when signed in; practice history stays in browser storage.
 
 Katakana practice has 483 words, including food, travel, clothing, household items, technology, and leisure. All previous 283 entries keep their saved IDs, meanings and accepted answers. Another 200 words cover food, cooking, household objects, travel, technology, clothes, music and hobbies, so an exhausted older bank continues with fresh words after refreshing. Used-word history, missed answers, stamps, streaks, and collectibles stay saved.
 
@@ -36,7 +40,7 @@ Listening and kanji completions are archived by local date, so stamps remain aft
 
 Earn a calendar stamp in any practice mode to build a streak. Every complete seven-day block of a streak earns a different sushi roll: day 7 brings salmon avocado, day 14 tuna, day 21 cucumber, day 28 California, then prawn tempura, spicy salmon, rainbow, and dragon rolls. Later weeks continue with distinct chef’s special rolls, without a collection cap. After a missed whole day, the streak and sushi order restart from day one: a fresh seven-day streak earns the first roll again. Previously earned collectibles stay in your collection. Fourteen consecutive dates also unlock a ramen capsule (🍜). A month of practice, defined as 30 consecutive dates, unlocks a little Mount Fuji. Two months, defined as 60 consecutive dates, unlock an ikebana flower arrangement. A date counts once even if you earn all three category stamps, and you can switch modes from day to day. The streak strip shows your current and best streak; today remains available to continue a streak ending yesterday. Missing a whole day resets progress towards all unearned streak rewards; separate runs cannot be added together to reach 14, 30, or 60 days.
 
-Your capsule collection appears only in Calendar mode, below the calendar. The streak strip links straight to it. Earning a new capsule during practice plays a short capsule bounce with confetti and a “See it in Calendar” button, without opening the reward or interrupting the current mode. Close it with × or Escape; it disappears after 6.5 seconds unless a button has keyboard focus. Reduced-motion preferences show a static notification. Reloads and historical reward backfills do not replay the celebration. Click an unlocked capsule, or focus it and press Enter or Space, to reveal its collectible. Open queued sushi rewards one at a time with “Next sushi capsule”; opened rolls stay on your sushi shelf. Each completed streak week earns one sushi capsule, even when several categories are completed on the same date. Ramen, Mount Fuji, and ikebana remain one-time milestone rewards. Existing saved weeks are credited automatically; your original opened sushi keeps its original illustration. Earned capsules, unopened rewards, opened collectibles, and your best streak are stored separately in `localStorage` under `katakana-quest-gacha-v1`, survive reloads, and stay earned after a streak breaks or katakana/listening practice is reset. Clearing browser data removes them; the collection is local to this browser and device. Existing saved stamped dates count automatically, including older qualifying streaks.
+Your capsule collection appears in the separate calendar app. The streak strip links straight to it. Earning a new capsule during practice plays a short capsule bounce with confetti and a “See it in Calendar” button, without opening the reward or interrupting the current mode. Close it with × or Escape; it disappears after 6.5 seconds unless a button has keyboard focus. Reduced-motion preferences show a static notification. Reloads and historical reward backfills do not replay the celebration. Click an unlocked capsule, or focus it and press Enter or Space, to reveal its collectible. Open queued sushi rewards one at a time with “Next sushi capsule”; opened rolls stay on your sushi shelf. Each completed streak week earns one sushi capsule, even when several categories are completed on the same date. Ramen, Mount Fuji, and ikebana remain one-time milestone rewards. Existing saved weeks are credited automatically; your original opened sushi keeps its original illustration. Earned capsules, unopened rewards, opened collectibles, and your best streak are stored separately in `localStorage` under `katakana-quest-gacha-v1`, survive reloads, and stay earned after a streak breaks or katakana/listening practice is reset. Clearing browser data removes them; the collection is local to this browser and device. Existing saved stamped dates count automatically, including older qualifying streaks.
 
 ## Current practice flow
 
@@ -44,7 +48,7 @@ Katakana and kanji now check and advance in one click. Listening reveals **Corre
 
 Listening is now entirely Hard N5, with 60 new exercises. Kanji has 30 beginner entries; new kanji selection favours those basics with a 70% chance whenever eligible basics remain. Kanji avoids repeats among new signs, and saved misses return in review.
 
-Both apps open the same calendar. Opening Gettysburg or any interaction with it earns a daily top hat, alongside Japanese stamps, and counts towards the shared practice streak. Old completed-recitation records remain saved and contribute their dates. Drafts and Japanese answers still use separate storage. Opening the page, clicking, scrolling, focusing, typing or checking even an empty draft all count. There is no separate Gettysburg calendar.
+Both apps link to the separate calendar app. Opening Gettysburg or any interaction with it earns a daily top hat, alongside Japanese stamps, and counts towards the shared practice streak. Old completed-recitation records remain saved and contribute their dates. Drafts and Japanese answers still use separate storage. Opening the page, clicking, scrolling, focusing, typing or checking even an empty draft all count. There is no separate Gettysburg calendar.
 
 Run `node --test tests/practice-flow.test.cjs` for the new answer-flow regression checks. Older tests describing a separate result/Next screen or the smaller beginner bank predate this flow.
 
@@ -81,7 +85,7 @@ Listening now uses only the new Hard N5 bank; the older N4 and short N5 listenin
 
 ## Daily check-ins
 
-The shared calendar has **AI investment**, **Quiet moment**, and **Exercised** buttons. Each awards its own stamp once per local day and contributes to the shared streak. The exercise button reads “work out. 15 mins or more a day of unadulterated shred.” and awards a dumbbell stamp. Check-ins persist under `practice-checkins-v1`, survive Japanese resets, and become available again on the next local day.
+The separate calendar has icon-only **AI investment**, **Quiet moment**, and **Exercised** buttons. Each awards its own stamp once per local day and contributes to the shared streak. The exercise icon awards a dumbbell stamp. Check-ins persist under `practice-checkins-v1`, survive Japanese resets, and become available again on the next local day.
 
 Exercise tracking is manual again. Calendar no longer requests album counts. Previously earned manual and cached automatic exercise stamps are preserved. The unused album-check endpoint and helpers remain in the repository, but no scheduled or calendar-triggered checks run.
 

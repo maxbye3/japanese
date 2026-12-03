@@ -586,21 +586,7 @@
   const STORAGE_KEY = 'katakana-quest-progress-v1';
   const QUEST_SIZE = 10;
   const LISTENING_SIZE = 10;
-  const CHECKIN_KEY = 'practice-checkins-v1';
-  const CHECKINS = [
-    { key: 'aiInvestment', label: 'AI investment', symbol: '🤖' },
-    { key: 'quietMoment', label: 'Quiet moment', icon: 'assets/meditating-buddha.svg' },
-    { key: 'exercised', label: 'Exercised', buttonLabel: 'work out. 15 mins or more a day of unadulterated shred.', icon: 'assets/dumbbell.svg' },
-  ];
-  const STAMP_TYPES = [
-    ...CHECKINS,
-    { key: 'gettysburg', label: 'Gettysburg practice', symbol: '🎩' },
-    { key: 'katakana', label: 'Katakana', symbol: 'カ' },
-    { key: 'listening', label: 'Hard N5 listening', symbol: '♪' },
-    { key: 'kanji', label: 'Everyday kanji', symbol: '漢' },
-  ];
   let today = dateKey(new Date());
-  let calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
   let state = loadState();
   let listeningAttempt = null;
 
@@ -608,7 +594,6 @@
     questView: document.querySelector('#quest-view'),
     listeningView: document.querySelector('#listening-view'),
     kanjiView: document.querySelector('#kanji-view'),
-    calendarView: document.querySelector('#calendar-view'),
     tabs: [...document.querySelectorAll('[data-view]')],
     todayLabel: document.querySelector('#today-label'),
     correctCount: document.querySelector('#correct-count'),
@@ -654,13 +639,6 @@
     listeningReviewCount: document.querySelector('#listening-review-count'),
     listeningReviewEmpty: document.querySelector('#listening-review-empty'),
     listeningReviewList: document.querySelector('#listening-review-list'),
-    navStampCount: document.querySelector('#nav-stamp-count'),
-    stampTotal: document.querySelector('#stamp-total'),
-    monthLabel: document.querySelector('#month-label'),
-    calendarGrid: document.querySelector('#calendar-grid'),
-    previousMonth: document.querySelector('#previous-month'),
-    nextMonth: document.querySelector('#next-month'),
-    backToQuest: document.querySelector('#back-to-quest'),
     resetProgress: document.querySelector('#reset-progress'),
   };
 
@@ -744,7 +722,6 @@
     elements.questView.hidden = view !== 'quest';
     elements.listeningView.hidden = view !== 'listening';
     elements.kanjiView.hidden = view !== 'kanji';
-    elements.calendarView.hidden = view !== 'calendar';
     elements.tabs.forEach((tab) => {
       const active = tab.dataset.view === view;
       tab.classList.toggle('is-active', active);
@@ -754,7 +731,6 @@
     if (view === 'quest') refreshKatakanaDay();
     if (view === 'listening') refreshListeningDay();
     if (view === 'kanji') window.dispatchEvent(new Event('kanji:open'));
-    if (view === 'calendar') renderCalendar();
   }
 
   function renderStats() {
@@ -764,7 +740,6 @@
     elements.progressFill.style.width = `${Math.min(day.correct / QUEST_SIZE, 1) * 100}%`;
     elements.wordsUsed.textContent = `${state.usedWords.length} word${state.usedWords.length === 1 ? '' : 's'} used`;
     renderKatakanaCorrection();
-    renderCalendarStats();
   }
 
   function correctableKatakanaWord() {
@@ -780,85 +755,6 @@
       elements.gradeOverride.textContent = state.lastKatakanaGrade.correct ? 'I got the last one wrong' : 'I got the last one right';
       elements.gradeOverride.setAttribute('aria-label', `${elements.gradeOverride.textContent}: ${word.kana}`);
     }
-  }
-
-  function loadCheckins() {
-    let saved = {};
-    try { saved = JSON.parse(localStorage.getItem(CHECKIN_KEY) || '{}') || {}; } catch { /* Recover unreadable check-ins. */ }
-    return Object.fromEntries(CHECKINS.map(({key}) => [key, new Set(
-      (Array.isArray(saved[key]) ? saved[key] : []).filter((date) => typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date))
-    )]));
-  }
-
-  CHECKINS.forEach(({key, label, buttonLabel}) => {
-    document.querySelector('#checkin-' + key).addEventListener('click', () => {
-      const checkins = loadCheckins();
-      const date = dateKey(new Date());
-      if (checkins[key].has(date)) return;
-      checkins[key].add(date);
-      try {
-        localStorage.setItem(CHECKIN_KEY, JSON.stringify(Object.fromEntries(
-          CHECKINS.map(({key}) => [key, [...checkins[key]]])
-        )));
-      } catch {
-        document.querySelector('#checkin-status').textContent = 'Your browser could not save this stamp. Please try again.';
-        return;
-      }
-      refreshCalendar();
-      document.querySelector('#checkin-status').textContent = label + ' stamped for today.';
-    });
-  });
-
-  function getCalendarCompletions() {
-    let kanjiDays = [];
-    let kanjiStats = {};
-    try {
-      const kanji = JSON.parse(localStorage.getItem('katakana-quest-kanji-v1') || '{}');
-      kanjiDays = Array.isArray(kanji.completedDays) ? kanji.completedDays : [];
-      kanjiStats = kanji.dailyStats && typeof kanji.dailyStats === 'object' ? { ...kanji.dailyStats } : {};
-      if (kanji.day && Array.isArray(kanji.day.answers)) {
-        const reviewAnswers = Array.isArray(kanji.day.reviewAnswers) ? kanji.day.reviewAnswers
-          : (kanji.reviewSession && Array.isArray(kanji.reviewSession.answers) ? kanji.reviewSession.answers : []);
-        const answers = [...kanji.day.answers, ...reviewAnswers];
-        kanjiStats[kanji.day.date] = {
-          answered: answers.length,
-          correct: answers.filter((answer) => answer.correct && !answer.assisted).length,
-        };
-        if (answers.length >= 10) kanjiDays = [...kanjiDays, kanji.day.date];
-      }
-    } catch {
-      // Katakana and listening stamps remain available if kanji storage cannot be read.
-    }
-    return {
-      ...loadCheckins(),
-      exercised: new Set([...loadCheckins().exercised, ...window.ExerciseAlbum.days()]),
-      gettysburg: window.PracticeUI.hats(),
-      katakana: new Set(Object.keys(state.days).filter((date) => state.days[date] && state.days[date].completed)),
-      listening: new Set(state.listeningCompletedDays),
-      kanji: new Set(kanjiDays.filter((date) => typeof date === 'string')),
-      kanjiStats,
-    };
-  }
-
-  function renderCalendarStats() {
-    const completions = getCalendarCompletions();
-    CHECKINS.forEach(({key, label, buttonLabel}) => {
-      const button = document.querySelector('#checkin-' + key);
-      const stamped = completions[key].has(dateKey(new Date()));
-      button.disabled = stamped;
-      button.setAttribute('aria-pressed', String(stamped));
-      const text = buttonLabel || label;
-      button.textContent = stamped ? text + ' · Stamped today ✓' : text;
-    });
-    const total = STAMP_TYPES.reduce((sum, type) => sum + completions[type.key].size, 0);
-    elements.navStampCount.textContent = String(total);
-    elements.stampTotal.textContent = String(total);
-    window.PracticeGacha.update(completions);
-  }
-
-  function refreshCalendar() {
-    renderCalendarStats();
-    if (!elements.calendarView.hidden) renderCalendar();
   }
 
   function renderReview() {
@@ -981,7 +877,6 @@
   function refreshDailyPractice() {
     const katakanaChanged = refreshKatakanaDay();
     const listeningChanged = refreshListeningDay();
-    refreshCalendar();
   }
 
   function playListening(phrase) {
@@ -1135,7 +1030,6 @@
     saveState();
     stopListeningAudio();
     renderListening();
-    refreshCalendar();
     if (gotIt) window.PracticeUI.win();
     else window.PracticeUI.notice(phrase.meaning);
     if (session.answers.length === LISTENING_SIZE) elements.listeningRestart.focus();
@@ -1255,65 +1149,6 @@
     if (!elements.answerInput.disabled) elements.answerInput.value = typed;
   });
 
-  function renderCalendar() {
-    const year = calendarMonth.getFullYear();
-    const month = calendarMonth.getMonth();
-    const completions = getCalendarCompletions();
-    renderCalendarStats();
-    elements.monthLabel.textContent = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' }).format(calendarMonth);
-    elements.calendarGrid.replaceChildren();
-    const startOffset = (new Date(year, month, 1).getDay() + 6) % 7;
-    for (let index = 0; index < 42; index += 1) {
-      const cellDate = new Date(year, month, index - startOffset + 1);
-      const key = dateKey(cellDate);
-      const cell = document.createElement('div');
-      cell.className = 'day-cell';
-      cell.dataset.date = key;
-      cell.setAttribute('role', 'gridcell');
-      const number = document.createElement('span');
-      number.className = 'day-number';
-      number.textContent = String(cellDate.getDate());
-      cell.appendChild(number);
-      const dateLabel = cellDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-      if (cellDate.getMonth() !== month) {
-        cell.classList.add('is-outside');
-        cell.setAttribute('aria-label', dateLabel);
-      } else {
-        if (key === dateKey(new Date())) cell.classList.add('is-today');
-        const earned = STAMP_TYPES.filter((type) => completions[type.key].has(key));
-        const kanjiStats = completions.kanjiStats[key];
-        const showKanjiScore = kanjiStats && Number.isInteger(kanjiStats.answered) && kanjiStats.answered > 10
-          && Number.isInteger(kanjiStats.correct) && kanjiStats.correct >= 0 && kanjiStats.correct <= kanjiStats.answered;
-        const label = dateLabel + (earned.length ? ', completed: ' + earned.map((type) =>
-          type.label + (type.key === 'kanji' && showKanjiScore
-            ? ': ' + kanjiStats.correct + ' correct out of ' + kanjiStats.answered + ' signs practised (including reviews, without revealing the meaning)' : '')).join(', ') : '');
-        cell.setAttribute('aria-label', label);
-        cell.setAttribute('title', label);
-        if (earned.length) {
-          const stamps = document.createElement('div');
-          stamps.className = 'day-stamps';
-          stamps.setAttribute('aria-hidden', 'true');
-          earned.forEach((type) => {
-            const stamp = document.createElement('span');
-            stamp.className = 'day-stamp stamp-' + type.key;
-            if (type.icon) {
-              const icon = document.createElement('img');
-              icon.src = type.icon; icon.alt = ''; icon.width = 18; icon.height = 18;
-              stamp.appendChild(icon);
-            } else stamp.textContent = type.symbol;
-            if (type.key === 'kanji' && showKanjiScore) {
-              stamp.classList.add('has-score');
-              stamp.textContent += ' ' + kanjiStats.correct;
-            }
-            stamps.appendChild(stamp);
-          });
-          cell.appendChild(stamps);
-        }
-      }
-      elements.calendarGrid.appendChild(cell);
-    }
-  }
-
   document.querySelector('#katakana-dont-know').addEventListener('click', (event) => { elements.answerInput.value = ''; submitAnswer(event, true); });
   elements.answerForm.addEventListener('submit', submitAnswer);
   elements.tabs.forEach((tab) => tab.addEventListener('click', () => setView(tab.dataset.view)));
@@ -1345,9 +1180,6 @@
     saveState();
     renderListening();
   });
-  elements.backToQuest.addEventListener('click', () => setView('quest'));
-  elements.previousMonth.addEventListener('click', () => { calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() - 1, 1); renderCalendar(); });
-  elements.nextMonth.addEventListener('click', () => { calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 1); renderCalendar(); });
   elements.resetProgress.addEventListener('click', () => {
     if (!window.confirm('Reset katakana, listening practice, and their stamps? Your kanji history, review, and stamps will be kept.')) return;
     localStorage.removeItem(STORAGE_KEY);
@@ -1362,22 +1194,10 @@
 
   if (state.lastKatakanaGrade?.showResult) { state.lastKatakanaGrade.showResult = false; state.currentQuestion = null; saveState(); }
   if (state.listeningSession?.showGradedAnswer) { state.listeningSession.showGradedAnswer = false; saveState(); }
-  if (window.location?.hash === '#calendar') setView('calendar');
+  if (window.location?.hash === '#calendar') window.location.replace('/cal/');
   renderReview();
   renderQuestion();
   renderListening();
-  window.addEventListener('exercise:progress', refreshCalendar);
-  window.addEventListener('storage', refreshCalendar);
-  window.addEventListener('focus', refreshCalendar);
-  window.addEventListener('kanji:progress', refreshCalendar);
-  window.addEventListener('gacha:calendar', () => {
-    setView('calendar');
-    requestAnimationFrame(() => {
-      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      document.querySelector('#gacha-collection').scrollIntoView?.({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
-      document.querySelector('#gacha-title').focus({ preventScroll: true });
-    });
-  });
   window.addEventListener('focus', refreshDailyPractice);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) refreshDailyPractice();

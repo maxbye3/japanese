@@ -39,7 +39,7 @@ h2 { font-size: clamp(26px, 4vw, 36px); line-height: 1.15; }
 .practice-switcher a[aria-current="page"] { color: white; background: var(--teal); }
 .practice-switcher a:hover { border-color: var(--teal); }
 .practice-switch-icon { width: 28px; height: 28px; border-radius: 5px; background: #d7e9e4; color: var(--teal-dark); }
-.view-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; padding-bottom: 18px; border-color: var(--line); }
+.view-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; padding-bottom: 18px; border-color: var(--line); }
 .view-tab, .mode-nav button, .shared-calendar-link { min-width: 0; min-height: 46px; padding: 10px 8px; border-radius: 7px; color: var(--muted); background: #e9eff1; font-family: inherit; font-size: 13px; font-weight: 700; }
 .view-tab::after, .mode-nav button[aria-pressed="true"]::after { display: none; }
 .view-tab.is-active, .mode-nav button[aria-pressed="true"] { color: white; background: var(--teal); }
@@ -144,3 +144,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .cloud-status > span { flex: 1 1 240px; }
 .cloud-status button { min-height: 38px; padding: 8px 14px; border: 0; border-radius: 6px; background: var(--teal); color: white; font-size: 12px; font-weight: 700; }
 .cloud-status button:hover { background: var(--teal-dark); }
+
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
+.cloud-controls { display:flex; gap:8px; } .cloud-controls button { border:0; background:none; color:var(--teal); cursor:pointer; }

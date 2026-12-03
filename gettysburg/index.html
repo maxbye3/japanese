@@ -7,7 +7,7 @@
   <meta name="description" content="Learn the Gettysburg Address by writing it from memory. Two-word hints when you stumble, a daily practice stamp on your shared Japanese calendar for any interaction." />
   <title>Four Score · Gettysburg practice</title>
   <link rel="icon" href="top-hat.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="gettysburg.css?v=shared-calendar-3" />
+  <link rel="stylesheet" href="gettysburg.css?v=calendar-app-1" />
   <link rel="stylesheet" href="../practice-switcher.css?v=1" />
   <link rel="stylesheet" href="../practice-win.css?v=flat-feedback-3" />
   <link rel="stylesheet" href="../app-ui.css?v=1" />
@@ -24,7 +24,7 @@
     </nav>
     <nav class="mode-nav" aria-label="Practice modes">
       <button id="practice-tab" type="button" aria-pressed="true" aria-controls="practice-view">Write from memory</button>
-      <a id="calendar-tab" class="shared-calendar-link" href="../#calendar">Shared calendar →</a>
+      <a id="calendar-tab" class="shared-calendar-link" href="/cal/">Shared calendar →</a>
     </nav>
     <p id="storage-notice" class="notice" role="status" hidden>Your browser could not save this session. Keep this page open to continue.</p>
     <section id="practice-view" aria-labelledby="practice-title">
@@ -48,15 +48,15 @@
           <img class="earned-hat" src="top-hat.svg" width="110" height="110" alt="" />
           <p class="eyebrow">Hats off to you</p><h2>The whole address. From you.</h2>
           <p id="completion-message"></p>
-          <div class="completion-actions"><button id="write-again" class="primary-button" type="button">Write it again ↗</button><a id="see-calendar" class="text-button" href="../#calendar">See shared calendar →</a></div>
+          <div class="completion-actions"><button id="write-again" class="primary-button" type="button">Write it again ↗</button><a id="see-calendar" class="text-button" href="/cal/">See shared calendar →</a></div>
         </div>
       </div>
-      <p class="practice-note"><span aria-hidden="true">✦</span> Any interaction here earns a little daily hat on the shared calendar, alongside your Japanese stamps. Opening the page counts too.</p>
+
       <div class="practice-options"><button id="start-over" class="text-button" type="button">Start this attempt over</button><span>Your draft saves as you type.</span></div>
     </section>
     <footer class="site-footer"><span>Progress stays on this browser and device.</span><span>Public-domain <a href="https://www.nps.gov/linc/learn/historyculture/gettysburgaddress.htm" target="_blank" rel="noopener noreferrer">Bliss text · National Park Service ↗</a></span></footer>
   </main>
   <script src="../practice-ui.js?v=flat-feedback-2"></script>
-  <script src="speech.js?v=1"></script><script src="core.js?v=ignore-numbers"></script><script src="gettysburg.js?v=shared-calendar-3"></script>
+  <script src="speech.js?v=1"></script><script src="core.js?v=ignore-numbers"></script><script src="gettysburg.js?v=calendar-app-1"></script>
 </body>
 </html>
