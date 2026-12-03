@@ -29,7 +29,7 @@ test('yesterday’s misses lead the next daily ten, with fresh phrases filling t
   for (let index = 1; index < 10; index += 1) answer(resumed, true);
   assert.equal(resumed.state().listeningReview.length, 0);
   assert.equal(resumed.els['listening-count'].textContent, '10');
-  assert.equal(resumed.els['nav-stamp-count'].textContent, '2');
+  assert.equal(resumed.state().listeningCompletedDays.length, 2);
   resumed.els['listening-restart'].listeners.click();
   assert.deepEqual(resumed.state().listeningSession.phraseIds, selected);
   const tomorrow = launch({ saved: resumed.saved, clock: { now: localDay(2) }, random: 0 });
@@ -50,7 +50,7 @@ test('a review backlog is capped at ten distinct valid phrases, newest misses fi
   for (let index = 0; index < 10; index += 1) answer(app, false);
   app.els['listening-next'].listeners.click();
   assert.equal(app.els['listening-done'].hidden, false);
-  assert.equal(app.els['nav-stamp-count'].textContent, '1');
+  assert.equal(app.state().listeningCompletedDays.length, 1);
 });
 
 test('misses added during an existing set do not reroll it, and stay prioritised until understood', () => {
