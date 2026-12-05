@@ -106,3 +106,5 @@ match /japanese/japan {
 ```
 
 Client checks do not replace these server rules. The signed-in browser's status and a confirmed record in the Firebase console are the final end-to-end verification. Run `node --test tests/cloud-answers.test.cjs` for the sync queue, owner authentication, document merge, retry, and grading integration checks.
+
+Katakana accuracy in Calendar’s Week view shows the percentage and correct/attempted answers (for example **83% · 10/12**). Wrong and “don’t know” answers count as attempts; empty unsubmitted answers and grade corrections add no attempts. Corrections update the numerator. Existing days without an attempt history show “Accuracy not saved”; a day already in progress when tracking starts labels the measured subset “since update”. The daily ten-correct goal and Month-view stamps are preserved.

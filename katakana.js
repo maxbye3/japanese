@@ -687,7 +687,8 @@
   }
 
   function getToday() {
-    if (!state.days[today]) state.days[today] = { correct: 0, completed: false };
+    if (!state.days[today]) state.days[today] = { correct: 0, completed: false, accuracy: { correct: 0, attempted: 0, partial: false } };
+    state.days[today].accuracy ||= { correct: 0, attempted: 0, partial: true };
     return state.days[today];
   }
 
@@ -1117,7 +1118,10 @@
     }
     const correct = word.answers.some((answer) => normalize(answer) === normalize(elements.answerInput.value));
     const reviewing = Boolean(state.currentQuestion?.review);
-    state.lastKatakanaGrade = { date: today, wordId: word.id, givenAnswer: elements.answerInput.value.trim(), correct, reviewing, showResult: false };
+    state.lastKatakanaGrade = { date: today, wordId: word.id, givenAnswer: elements.answerInput.value.trim(), correct, reviewing, showResult: false, accuracyTracked: true };
+    const accuracy = getToday().accuracy;
+    accuracy.attempted += 1;
+    if (correct) accuracy.correct += 1;
     window.JapaneseCloud?.record('katakana', word, state.lastKatakanaGrade, state.lastKatakanaGrade.correct);
     state.wrongAnswers = state.wrongAnswers.filter((answer) => answer && answer.wordId !== word.id);
     if (correct) {
@@ -1146,6 +1150,7 @@
     grade.manuallyGraded = true;
     const day = getToday();
     day.correct = Math.max(0, day.correct + (grade.correct ? 1 : -1));
+    if (grade.accuracyTracked) day.accuracy.correct = Math.max(0, day.accuracy.correct + (grade.correct ? 1 : -1));
     day.completed = day.correct >= QUEST_SIZE;
     window.JapaneseCloud?.record('katakana', word, state.lastKatakanaGrade, state.lastKatakanaGrade.correct);
     state.wrongAnswers = state.wrongAnswers.filter((answer) => answer && answer.wordId !== word.id);
