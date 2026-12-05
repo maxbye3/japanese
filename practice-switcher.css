@@ -8,3 +8,10 @@
 .practice-switcher + .mode-nav { margin-top: 0; }
 .site-header:has(+ .practice-switcher) { margin-bottom: 20px; }
 @media (max-width: 600px) { .practice-switcher { gap: 5px; padding: 5px; margin-bottom: 24px; } .practice-switcher a { gap: 6px; padding: 8px 6px; font-size: 12px; } .practice-switch-icon { width: 29px; height: 29px; } }
+
+.navigation-strip { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; padding:5px; margin:0 0 28px; border-radius:9px; background:var(--paper-deep,#e9eff1); }
+.navigation-strip > .practice-switcher, .navigation-strip > .view-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; min-width:0; margin:0; padding:0; border:0; background:transparent; }
+.navigation-strip a, .navigation-strip .view-tab { min-width:0; min-height:48px; padding:6px 2px; margin:0; }
+.navigation-strip .view-tab { font-size:24px; }
+.navigation-strip .view-tab > span { display:inline; padding:0; margin:0; border-radius:0; background:transparent; color:inherit; font-size:24px; }
+.navigation-strip .view-tab::after { display:none; }

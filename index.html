@@ -8,7 +8,7 @@
     <link rel="icon" href="favicon.svg?v=1" type="image/svg+xml" />
     <link rel="stylesheet" href="katakana.css?v=flat-feedback-2" />
     <link rel="stylesheet" href="practice-win.css?v=flat-feedback-3" />
-    <link rel="stylesheet" href="practice-switcher.css?v=icons-1" />
+    <link rel="stylesheet" href="practice-switcher.css?v=icons-2" />
     <link rel="stylesheet" href="app-ui.css?v=calendar-app-1" />
   </head>
   <body>
@@ -21,6 +21,7 @@
         </a>
       </header>
 
+      <div class="navigation-strip">
       <nav class="practice-switcher" aria-label="Choose what to learn">
         <a href="./" aria-current="page" aria-label="Japanese"><span class="practice-switch-icon" aria-hidden="true">カ</span></a>
         <a href="haggis/" aria-label="Address to a Haggis"><span class="practice-switch-icon" aria-hidden="true"><img src="haggis/haggis.svg" width="26" height="26" alt="" /></span></a>
@@ -29,11 +30,11 @@
 
 
       <nav class="view-tabs" aria-label="Practice views">
-        <button class="view-tab is-active" type="button" data-view="quest" aria-selected="true">Katakana</button>
-        <button class="view-tab" type="button" data-view="listening" aria-selected="false">Listening · Hard N5</button>
-        <button class="view-tab" type="button" data-view="kanji" aria-selected="false">Everyday kanji</button>
+        <button class="view-tab is-active" type="button" data-view="quest" aria-selected="true" aria-label="Katakana"><span aria-hidden="true">ア</span></button>
+        <button class="view-tab" type="button" data-view="listening" aria-selected="false" aria-label="Listening · Hard N5"><span aria-hidden="true">♫</span></button>
+        <button class="view-tab" type="button" data-view="kanji" aria-selected="false" aria-label="Everyday kanji"><span aria-hidden="true">漢</span></button>
       </nav>
-
+      </div>
 
       <section id="quest-view" class="view-panel" aria-label="Katakana practice">
         <div class="quest-topline">
