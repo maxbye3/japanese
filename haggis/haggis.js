@@ -10,16 +10,16 @@
   const el = Object.fromEntries(ids.map((id) => [id, document.getElementById(id)]));
   let state;
   let countsStorageError = false;
-  try { state = core.restore(JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')); }
+  try { state = core.restore(JSON.parse((window.PracticeStorage || localStorage).getItem(STORAGE_KEY) || '{}')); }
   catch { state = core.restore(null); }
 
   function save() {
     try {
       try {
-        const latest = core.restore(JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'));
+        const latest = core.restore(JSON.parse((window.PracticeStorage || localStorage).getItem(STORAGE_KEY) || '{}'));
         state.completions = [...new Map([...latest.completions, ...state.completions].map((entry) => [entry.id, entry])).values()];
       } catch { /* Replace unreadable saved data with the current valid state. */ }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      (window.PracticeStorage || localStorage).setItem(STORAGE_KEY, JSON.stringify(state));
       el['storage-notice'].hidden = !countsStorageError;
     } catch { el['storage-notice'].hidden = false; }
   }
@@ -84,12 +84,12 @@
     const result = core.check(state);
     if (result.matched > before) {
       try {
-        const counts = JSON.parse(localStorage.getItem('burns-daily-words-v1') || '{}') || {};
+        const counts = JSON.parse((window.PracticeStorage || localStorage).getItem('burns-daily-words-v1') || '{}') || {};
         const today = core.dayKey();
         counts[today] ||= {};
         const alreadyCounted = Math.max(before, Object.values(counts).reduce((sum, day) => sum + (Number(day?.[state.draft.id]) || 0), 0));
         counts[today][state.draft.id] = (Number(counts[today][state.draft.id]) || 0) + Math.max(0, result.matched - alreadyCounted);
-        localStorage.setItem('burns-daily-words-v1', JSON.stringify(counts));
+        (window.PracticeStorage || localStorage).setItem('burns-daily-words-v1', JSON.stringify(counts));
         state.draft.bestMatched = result.matched;
         countsStorageError = false;
       } catch { countsStorageError = true; el['storage-notice'].hidden = false; }
@@ -122,8 +122,8 @@
   // Recording activity never changes the draft or requires a checked/correct answer.
   function recordInteraction() {
     try { const key = core.dayKey();
-      const days = JSON.parse(localStorage.getItem('burns-activity-v1') || '{}') || {};
-      if (!days[key]) { days[key] = true; localStorage.setItem('burns-activity-v1', JSON.stringify(days)); } }
+      const days = JSON.parse((window.PracticeStorage || localStorage).getItem('burns-activity-v1') || '{}') || {};
+      if (!days[key]) { days[key] = true; (window.PracticeStorage || localStorage).setItem('burns-activity-v1', JSON.stringify(days)); } }
     catch { el['storage-notice'].hidden = false; }
   }
   ['pointerdown', 'click', 'keydown', 'focusin', 'input', 'submit'].forEach((type) => {

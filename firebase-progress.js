@@ -1,72 +1,144 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-import { getFirestore, doc, runTransaction, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
-const app = initializeApp({apiKey:'AIzaSyAYu4teVOnU2Hzg_ImPRGxMIiCu7gMOwQg',authDomain:'maxbye-b0852.firebaseapp.com',projectId:'maxbye-b0852',storageBucket:'maxbye-b0852.firebasestorage.app',messagingSenderId:'57012876259',appId:'1:57012876259:web:c028eede6f0ddaa015a6d6'});
-const auth = getAuth(app);
-const db = getFirestore(app);
-const target = doc(db, 'japanese', 'japan');
-const queue = window.JapaneseCloud;
-const bar = document.querySelector('#cloud-status');
-const status = document.querySelector('#cloud-status-text');
-const login = document.querySelector('#cloud-sign-in');
-const retry = document.querySelector('#cloud-retry');
-const logout = document.querySelector('#cloud-sign-out');
-let owner = false, saving = false, error = '';
-bar.hidden = false;
-login.disabled = false;
-function render() {
-  const count = queue.pending().length;
-  login.hidden = owner;
-  logout.hidden = !auth.currentUser;
-  retry.hidden = !owner || !error;
-  retry.disabled = saving;
-  status.textContent = error || (saving ? 'Saving correct answers…' : owner
-    ? count ? count + ' answer updates waiting to sync.' : 'Correct answers sync to Firebase.'
-    : 'Sign in to save correct answers across devices.' + (count ? ' ' + count + ' answer updates waiting.' : ''));
-  if (queue.storageError) status.textContent += ' Browser storage is unavailable — keep this page open until saved.';
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import { getFirestore, doc, getDocFromServer, runTransaction, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+const app=initializeApp({apiKey:'AIzaSyAYu4teVOnU2Hzg_ImPRGxMIiCu7gMOwQg',authDomain:'maxbye-b0852.firebaseapp.com',projectId:'maxbye-b0852',storageBucket:'maxbye-b0852.firebasestorage.app',messagingSenderId:'57012876259',appId:'1:57012876259:web:c028eede6f0ddaa015a6d6'});
+const auth=getAuth(app),db=getFirestore(app),target=doc(db,'calendar','calendar'),answersTarget=doc(db,'japanese','japan');
+const main=document.querySelector('main'),link=document.querySelector('#owner-login'),status=document.querySelector('#owner-status');
+const keys=Object.values(window.PracticeState.keys),memory=new Map(),confirmed=new Map(),pending=new Map(),owned=new Set();
+let ready=false,booted=false,booting=false,saving=false,failed=false,generation=0,unsubscribe,timer,reloadNeeded=false,conflicted=false,reloading=false,errorText='';
+const owner=user=>user?.email?.toLowerCase()==='maxbye@gmail.com'&&user.emailVerified;
+main.inert=true;
+function render(){
+ document.body.classList?.toggle('cloud-loading', !ready || !booted);
+ main.inert=!ready||!booted||failed||reloadNeeded||!navigator.onLine;
+ status.textContent=!owner(auth.currentUser)?'Sign in to load your progress.':failed?errorText||'Changes could not be saved. Click “I am max” to reload Firebase.':!navigator.onLine?'Offline — reconnect to continue.':!ready||!booted?'Loading your progress…':saving||pending.size?'Saving…':'Saved to Firebase.';
 }
-async function flush() {
-  if (saving || !owner || !navigator.onLine) { render(); return; }
-  saving = true; error = ''; render();
-  try {
-    for (const record of queue.pending()) {
-      if (!owner) break;
-      await runTransaction(db, async transaction => {
-        const snapshot = await transaction.get(target);
-        const current = snapshot.data()?.correctAnswers?.[record.category]?.[record.id];
-        // A delayed device must not replace a newer result. A correction belongs to its attempt.
-        if (current && current.updatedAt > record.updatedAt) return;
-        if (!record.correct && current?.attemptId !== record.attemptId) return;
-        transaction.set(target, {
-          correctAnswers: { [record.category]: { [record.id]: record } },
-          updatedAt: serverTimestamp(),
-        }, { merge: true });
-      });
-      queue.acknowledge(record);
-    }
-  } catch (failure) {
-    error = 'Could not save to Firebase (' + failure.code + '). Your answers are queued; retry when connected and signed in.';
-  } finally {
-    saving = false; render();
+function fail(message){failed=true;errorText=message||'';render();}
+window.PracticeSync={fail};
+function backup(){
+ try{const key='practice-unsaved-v1:'+auth.currentUser?.uid;if(pending.size)localStorage.setItem(key,JSON.stringify([...pending]));else localStorage.removeItem(key);}catch{/* Keep pending edits in memory; never fall back to stale device history. */}
+}
+window.PracticeStorage={
+ getItem:key=>memory.get(key)??null,
+ setItem(key,value){
+  if(!keys.includes(key))throw new Error('Unknown practice store');
+  if(!ready||failed||!navigator.onLine){render();return;}
+  value=String(value);if(memory.get(key)===value)return;
+  const base=pending.get(key)?.base??confirmed.get(key)?.revision??null;
+  memory.set(key,value);pending.set(key,{value,base,baseValue:pending.get(key)?.baseValue??confirmed.get(key)?.value??null});backup();render();
+  clearTimeout(timer);timer=setTimeout(flush,80);
+ },
+ removeItem(key){
+  if(!ready||failed||!navigator.onLine){render();return;}
+  if(!keys.includes(key))throw new Error('Unknown practice store');
+  const base=pending.get(key)?.base??confirmed.get(key)?.revision??null;
+  memory.delete(key);pending.set(key,{value:null,base,baseValue:pending.get(key)?.baseValue??confirmed.get(key)?.value??null});backup();render();
+  clearTimeout(timer);timer=setTimeout(flush,80);
+ },
+};
+function observe(data){
+ let foreign=false;
+ for(const key of keys){
+  const record=data.practiceState?.[key]||{value:null,revision:null};
+  if(pending.has(key)){
+   if((record.revision!==confirmed.get(key)?.revision||record.value!==confirmed.get(key)?.value)&&!owned.has(record.revision)){
+    conflicted=true;fail('Progress changed on another device. Your pending work is kept on this device. Click “I am max” to load Firebase.');
+   }
+   continue;
   }
-  // Include answers entered while an earlier write was in flight.
-  if (!error && owner && queue.pending().length) void flush();
+  if(booted&&memory.get(key)!== (record.value??undefined)&&!owned.has(record.revision))foreign=true;
+  confirmed.set(key,record);if(record.value===null||record.value===undefined)memory.delete(key);else memory.set(key,record.value);
+ }
+ if(foreign){if(saving||pending.size)reloadNeeded=true;else location.reload();}
 }
-login.onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(failure => {
-  error = failure.code === 'auth/unauthorized-domain'
-    ? 'Sign-in needs this site’s domain added to Firebase Authentication’s authorized domains.'
-    : 'Could not sign in: ' + failure.message;
-  render();
+async function flush(){
+ if(saving||failed||!ready||!owner(auth.currentUser)||!navigator.onLine){render();return;}
+ const token=generation,uid=auth.currentUser.uid;saving=true;render();
+ try{
+  while(pending.size&&token===generation){
+   const batch=new Map(pending),revisions=new Map([...batch].map(([key])=>[key,crypto.randomUUID()]));
+   for(const revision of revisions.values())owned.add(revision);
+   await runTransaction(db,async transaction=>{
+    const snapshot=await transaction.get(target),data=snapshot.data()||{};
+    if(token!==generation||auth.currentUser?.uid!==uid||!owner(auth.currentUser))throw new Error('Account changed');
+    const states={...data.practiceState};
+    for(const [key,change]of batch){
+     if((states[key]?.revision??null)!==change.base||(states[key]?.value??null)!==change.baseValue)throw new Error('Progress changed on another device');
+     states[key]={value:change.value,revision:revisions.get(key)};
+    }
+    const projected=window.PracticeState.project(data,states);
+    transaction.set(target,{...data,...projected,practiceState:states,updatedAt:serverTimestamp()});
+   });
+   if(token!==generation)return;
+   for(const [key,change]of batch){
+    const record={value:change.value,revision:revisions.get(key)};confirmed.set(key,record);
+    const latest=pending.get(key);
+    if(latest===change)pending.delete(key);else if(latest){latest.base=record.revision;latest.baseValue=record.value;}
+   }
+   backup();
+  }
+  if(reloadNeeded&&!pending.size){reloading=true;location.reload();}
+ }catch(error){if(token===generation){backup();conflicted=error.message.includes('another device');fail(conflicted?'Progress changed on another device. Your pending work is kept here. Click “I am max” to load Firebase.':'Could not save to Firebase. Keep this page open and click “I am max” to retry.');}}
+ finally{saving=false;if(token===generation)render();}
+}
+async function boot(){
+ booting=true;
+ for(const source of document.querySelectorAll('script[data-practice-src]')){
+  await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=source.dataset.practiceSrc;script.onload=resolve;script.onerror=reject;document.head.appendChild(script);});
+ }
+ booted=true;booting=false;
+ if(document.body.dataset.practiceApp==='japanese')await import('./firebase-answers.js?v=cloud-truth-1');
+}
+async function connect(user){
+ const token=++generation;unsubscribe?.();ready=false;render();
+ if(booted||booting){reloading=true;location.reload();return;}
+ memory.clear();confirmed.clear();
+ if(!owner(user)){if(user)status.textContent='Use your verified maxbye@gmail.com account.';return;}
+ try{
+  let snapshot=await getDocFromServer(target),data=snapshot.data()||{};
+  if(!data.practiceState){
+   const answers=await getDocFromServer(answersTarget);
+   await runTransaction(db,async transaction=>{
+    const latest=await transaction.get(target),current=latest.data()||{};
+    if(token!==generation||!owner(auth.currentUser))throw new Error('Account changed');
+    if(!current.practiceState){
+     const values=window.PracticeState.seed(current,answers.data()?.correctAnswers||{});
+     const states=Object.fromEntries(Object.entries(values).map(([key,value])=>[key,{value,revision:crypto.randomUUID()}]));
+     transaction.set(target,{practiceState:states,updatedAt:serverTimestamp()},{merge:true});
+    }
+   });
+   snapshot=await getDocFromServer(target);data=snapshot.data()||{};
+  }
+  if(token!==generation)return;
+  observe(data);ready=true;failed=false;render();
+  await boot();render();
+  if(token!==generation)return;
+  unsubscribe=onSnapshot(target,{includeMetadataChanges:true},snapshot=>{
+   if(token!==generation||snapshot.metadata.fromCache||snapshot.metadata.hasPendingWrites)return;
+   observe(snapshot.data()||{});
+  },error=>{if(token===generation)fail('Could not read Firebase. Click “I am max” to reconnect.');});
+ }catch(error){if(token===generation)fail('Could not load Firebase. Check your connection and account permissions, then click “I am max” to retry.');}
+}
+link.addEventListener('click',async event=>{
+ event.preventDefault();
+ try{
+  if(owner(auth.currentUser)){
+   if(conflicted){backup();reloading=true;location.reload();return;}
+   if(booted&&pending.size&&!reloadNeeded){failed=false;await flush();if(failed)return;}
+   if(booted){if(!reloading){reloading=true;location.reload();}return;}
+   await connect(auth.currentUser);return;
+  }
+  const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account',login_hint:'maxbye@gmail.com'});
+  await signInWithPopup(auth,provider);
+ }catch(error){fail('Sign-in was not completed. Click “I am max” to try again.');}
 });
-logout.onclick = () => signOut(auth).catch(failure => { error = failure.message; render(); });
-retry.onclick = flush;
-onAuthStateChanged(auth, user => {
-  owner = Boolean(user && user.email?.toLowerCase() === 'maxbye@gmail.com');
-  error = user && !owner ? 'Use your owner Google account to save correct answers.' : '';
-  render();
-  if (owner) void flush();
+onAuthStateChanged(auth,connect,()=>fail('Sign-in is unavailable. Reload to retry.'));
+window.addEventListener('offline',render);
+window.addEventListener('online',()=>{if(!booted){void connect(auth.currentUser);return;}reloadNeeded=true;render();if(!pending.size&&!saving){reloading=true;location.reload();}else if(!failed)void flush();});
+window.addEventListener('beforeunload',event=>{if(!reloading&&(pending.size||saving)){event.preventDefault();event.returnValue='';}});
+document.addEventListener('click',async event=>{
+ const anchor=event.target.closest('a[href]');
+ if(!anchor||!pending.size||!owner(auth.currentUser))return;
+ const href=new URL(anchor.href,location.href);if(href.origin!==location.origin||href.hash&&href.pathname===location.pathname)return;
+ event.preventDefault();await flush();if(!failed&&!pending.size)location.assign(href.href);
 });
-window.addEventListener('japanese:cloud-answers', () => { render(); if (!saving) void flush(); });
-window.addEventListener('online', flush);
-window.setInterval(() => { if (queue.pending().length) void flush(); }, 30000);
-render();

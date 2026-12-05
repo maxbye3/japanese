@@ -651,7 +651,7 @@
 
   function loadState() {
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      const saved = JSON.parse((window.PracticeStorage || localStorage).getItem(STORAGE_KEY) || '{}');
       return {
         usedWords: Array.isArray(saved.usedWords) ? saved.usedWords : [],
         wrongAnswers: Array.isArray(saved.wrongAnswers) ? saved.wrongAnswers : [],
@@ -683,7 +683,7 @@
       const previous = state.listeningDailyStats[session.date]?.previous || 0;
       state.listeningDailyStats[session.date] = { previous, correct: previous + session.answers.filter(answer => answer.gotIt).length };
     }
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    (window.PracticeStorage || localStorage).setItem(STORAGE_KEY, JSON.stringify(state));
   }
 
   function getToday() {
@@ -1197,7 +1197,7 @@
   });
   elements.resetProgress.addEventListener('click', () => {
     if (!window.confirm('Reset katakana, listening practice, and their stamps? Your kanji history, review, and stamps will be kept.')) return;
-    localStorage.removeItem(STORAGE_KEY);
+    (window.PracticeStorage || localStorage).removeItem(STORAGE_KEY);
     stopListeningAudio();
     listeningAttempt = null;
     state = { usedWords: [], wrongAnswers: [], lastKatakanaGrade: null, listeningSession: null, usedListeningPhrases: [], listeningReview: [], listeningCompletedDays: [], days: {}, currentQuestion: null };

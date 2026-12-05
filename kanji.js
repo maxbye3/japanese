@@ -323,7 +323,7 @@
 
   function loadState() {
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      const saved = JSON.parse((window.PracticeStorage || localStorage).getItem(STORAGE_KEY) || '{}');
       const day = saved.day && typeof saved.day === 'object' ? saved.day : null;
       const reviewSession = saved.reviewSession && Array.isArray(saved.reviewSession.ids)
         && Array.isArray(saved.reviewSession.answers) ? saved.reviewSession : null;
@@ -365,15 +365,15 @@
         state.completedDays.push(state.day.date);
       }
     }
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    (window.PracticeStorage || localStorage).setItem(STORAGE_KEY, JSON.stringify(state));
     window.dispatchEvent(new Event('kanji:progress'));
   }
 
   function summarizeDay(day) {
     const answers = [...day.answers, ...(day.reviewAnswers || [])];
     return {
-      answered: answers.length,
-      correct: answers.filter((answer) => answer.correct && !answer.assisted).length,
+      answered: (day.history?.answered || 0) + answers.length,
+      correct: (day.history?.correct || 0) + answers.filter((answer) => answer.correct && !answer.assisted).length,
     };
   }
 
@@ -384,7 +384,7 @@
 
   function getDay() {
     if (!state.day || state.day.date !== dateKey()) {
-      state.day = { date: dateKey(), answers: [], reviewAnswers: [], currentId: null };
+      state.day = { date: dateKey(), history: state.dailyStats[dateKey()] || { answered: 0, correct: 0 }, answers: [], reviewAnswers: [], currentId: null };
       state.reviewSession = null;
       state.lastGrade = null;
       startReview();

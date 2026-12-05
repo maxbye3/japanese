@@ -1,0 +1,9 @@
+.owner-footer { display:flex; flex-wrap:wrap; gap:12px; align-items:center; width:min(100% - 28px,820px); margin:24px auto; padding:20px 0; border-top:1px solid var(--line); color:var(--muted); font-size:12px; line-height:1.5; }
+.owner-footer a { color:var(--teal-dark,#126b5b); text-underline-offset:3px; }
+main[inert] .view-panel, main[inert] #practice-view { opacity:.45; }
+
+.cloud-loading .view-panel, .cloud-loading #practice-view, .cloud-loading #piece-view { display:none; }
+
+.cloud-loading main.app-shell { min-height:calc(100vh - 110px); min-height:calc(100dvh - 110px); }
+
+.owner-footer a { display:inline-flex; align-items:center; min-height:44px; }

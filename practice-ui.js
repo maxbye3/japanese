@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const activityKey = 'gettysburg-activity-v1';
-  const read = (key) => { try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch { return {}; } };
+  const read = (key) => { try { return JSON.parse((window.PracticeStorage || localStorage).getItem(key) || '{}') || {}; } catch { return {}; } };
   window.PracticeUI = {
     notice(message) { this.win(message, false); },
     win(message = '', celebrate = true) {
@@ -49,7 +49,7 @@
       const date = new Date();
       const key = [date.getFullYear(), String(date.getMonth()+1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
       const days = read(activityKey);
-      if (!days[key]) { days[key] = true; localStorage.setItem(activityKey, JSON.stringify(days)); }
+      if (!days[key]) { days[key] = true; (window.PracticeStorage || localStorage).setItem(activityKey, JSON.stringify(days)); }
     },
   };
 })();

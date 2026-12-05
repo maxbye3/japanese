@@ -1,0 +1,34 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),model=require('../practice-state.js');
+function setup(){
+ let user=null,authCallback,listener,writes=0,denied=false,reloads=0;
+ const data={stamps:{},dailyCounts:{},practiceState:Object.fromEntries(Object.entries(model.seed({})).map(([key,value])=>[key,{value,revision:'initial'}]))};
+ const timers=[],events={},main={inert:true},link={addEventListener(_,fn){this.click=fn;}},status={textContent:''};
+ const auth={get currentUser(){return user;}},snapshot=()=>({data:()=>structuredClone(data),metadata:{fromCache:false,hasPendingWrites:false}});
+ const ctx={Date,JSON,Object,Map,Set,Promise,Error,URL,console,crypto:require('node:crypto').webcrypto,navigator:{onLine:true},PracticeState:model,
+  document:{body:{dataset:{practiceApp:'burns'}},querySelector:key=>key==='main'?main:key==='#owner-login'?link:status,querySelectorAll:()=>[],addEventListener(){}},
+  location:{reload(){reloads++;},href:'https://maxbye.co/japanese/haggis/'},localStorage:{getItem:()=>null,setItem(){},removeItem(){}},
+  setTimeout:fn=>{timers.push(fn);return timers.length;},clearTimeout(){},addEventListener:(type,fn)=>{events[type]=fn;},
+  initializeApp:()=>({}),getAuth:()=>auth,getFirestore:()=>({}),doc:(_,a,b)=>a+'/'+b,
+  GoogleAuthProvider:class{setCustomParameters(){}},signInWithPopup:async()=>{},onAuthStateChanged:(_,fn)=>{authCallback=fn;},
+  getDocFromServer:async()=>snapshot(),onSnapshot:(_,opts,fn)=>{listener=fn;return()=>{listener=null;};},serverTimestamp:()=> 'now',
+  runTransaction:async(_,fn)=>{await fn({get:async()=>snapshot(),set:(_,patch)=>{if(denied)throw Error('Denied');Object.assign(data,patch);writes++;}});},
+ };ctx.window=ctx;vm.createContext(ctx);vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../firebase-progress.js'),'utf8').replace(/^import .*;\n/gm,''),ctx);
+ return {ctx,data,main,status,link,get writes(){return writes;},get reloads(){return reloads;},deny(){denied=true;},async login(){user={uid:'max',email:'maxbye@gmail.com',emailVerified:true};await authCallback(user);},async flush(){await timers.at(-1)?.();},publish(){listener?.(snapshot());}};
+}
+test('practice reads cloud state and commits state plus calendar projection together',async()=>{
+ const app=setup();await app.login();assert.equal(app.main.inert,false);
+ const key=model.keys.quest;const value=JSON.parse(app.ctx.PracticeStorage.getItem(key));value.days={'2026-12-05':{correct:2,accuracy:{correct:2,attempted:3,partial:false}}};
+ app.ctx.PracticeStorage.setItem(key,JSON.stringify(value));await app.flush();assert.equal(app.data.dailyCounts['2026-12-05'].katakana,2);assert.equal(app.data.dailyCounts['2026-12-05'].katakanaAccuracy.attempted,3);assert.equal(app.status.textContent,'Saved to Firebase.');
+});
+test('a stale device cannot overwrite a server change, even if a console edit keeps the old revision',async()=>{
+ const app=setup();await app.login();const key=model.keys.burns;
+ app.ctx.PracticeStorage.setItem(key,'{"draft":{"text":"my draft"}}');app.data.practiceState[key].value='{"draft":{"text":"newer server draft"}}';
+ await app.flush();assert.equal(app.writes,0);assert.match(app.status.textContent,/another device/);assert.match(app.data.practiceState[key].value,/newer server draft/);assert.equal(app.main.inert,true);
+ await app.link.click({preventDefault(){}});assert.equal(app.reloads,1);
+});
+test('rejected writes leave Firebase unchanged and disable editing; offline reads never become successful writes',async()=>{
+ const app=setup();await app.login();const key=model.keys.burns;app.deny();app.ctx.PracticeStorage.setItem(key,'{"draft":{"text":"pending"}}');await app.flush();assert.equal(app.data.practiceState[key].value,'{}');assert.equal(app.main.inert,true);assert.match(app.status.textContent,/Could not save/);
+});
+test('a remote confirmed state change causes a fresh load rather than keeping a stale in-memory draft',async()=>{
+ const app=setup();await app.login();app.data.practiceState[model.keys.burns]={value:'{"draft":{"text":"remote"}}',revision:'remote'};app.publish();assert.equal(app.reloads,1);
+});

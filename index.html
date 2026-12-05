@@ -10,10 +10,11 @@
     <link rel="stylesheet" href="practice-win.css?v=flat-feedback-3" />
     <link rel="stylesheet" href="practice-switcher.css?v=icons-2" />
     <link rel="stylesheet" href="app-ui.css?v=calendar-app-1" />
-  </head>
-  <body>
+  <link rel="stylesheet" href="cloud-owner.css?v=1">
+</head>
+  <body class="cloud-loading" data-practice-app="japanese">
     <div id="answer-win" class="answer-win" role="status" aria-live="polite" aria-atomic="true" hidden></div>
-    <main class="app-shell">
+    <main class="app-shell" inert>
       <header class="site-header">
         <a class="brand" href="index.html" aria-label="Max's Japanese Listening Website home">
           <span class="brand-mark" aria-hidden="true">カ</span>
@@ -201,8 +202,8 @@
 
       <footer class="site-footer">
         <a href="/cal/">Calendar</a>
-        <div id="cloud-status" class="cloud-controls" aria-label="Answer sync"><span id="cloud-status-text" class="sr-only" role="status" aria-live="polite"></span><button id="cloud-sign-in" type="button" disabled>Sign in</button><button id="cloud-retry" type="button" hidden>Retry sync</button><button id="cloud-sign-out" type="button" hidden>Sign out</button></div>
-        <span>Practice progress stays on this device. Correct answers sync when signed in.<br />Kanji meanings: <a href="https://www.edrdg.org/wiki/KANJIDIC_Project.html">KANJIDIC2 / EDRDG</a> · <a href="https://www.edrdg.org/edrdg/licence.html">CC BY-SA 4.0</a>.</span>
+
+        <span>Practice progress is saved to Firebase when signed in.<br />Kanji meanings: <a href="https://www.edrdg.org/wiki/KANJIDIC_Project.html">KANJIDIC2 / EDRDG</a> · <a href="https://www.edrdg.org/edrdg/licence.html">CC BY-SA 4.0</a>.</span>
         <button class="reset-button" id="reset-progress" type="button">Reset katakana &amp; listening</button>
       </footer>
     </main>
@@ -211,13 +212,15 @@
       <span id="kanji-tooltip-meaning"></span>
       <small>Character meaning — a word’s meaning can differ.</small>
     </div>
-    <script src="cloud-answers.js?v=1"></script>
-    <script type="module" src="firebase-progress.js?v=1"></script>
-    <script src="practice-ui.js?v=flat-feedback-2"></script>
-    <script src="kanji-meanings.js?v=hard-n5-1"></script>
-    <script src="kanji-tooltips.js?v=kanji-tooltips"></script>
-    <script src="japanese-audio.js?v=nanami-1"></script>
-    <script src="katakana.js?v=accuracy-1"></script>
-    <script src="kanji.js?v=cloud-answers-1"></script>
-  </body>
+    <script data-practice-src="cloud-answers.js?v=1"></script>
+
+    <script data-practice-src="practice-ui.js?v=cloud-truth-1"></script>
+    <script data-practice-src="kanji-meanings.js?v=hard-n5-1"></script>
+    <script data-practice-src="kanji-tooltips.js?v=kanji-tooltips"></script>
+    <script data-practice-src="japanese-audio.js?v=nanami-1"></script>
+    <script data-practice-src="katakana.js?v=cloud-truth-1"></script>
+    <script data-practice-src="kanji.js?v=cloud-truth-1"></script>
+  <footer class="owner-footer"><a href="#sign-in" id="owner-login">I am max</a><span id="owner-status" role="status" aria-live="polite">Sign in to load your progress.</span></footer>
+<script src="practice-state.js?v=1"></script><script type="module" src="firebase-progress.js?v=cloud-truth-1"></script>
+</body>
 </html>

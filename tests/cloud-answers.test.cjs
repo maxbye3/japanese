@@ -19,7 +19,7 @@ function environment(saved=new Map()) {
 function connect(env) {
  let authChanged,fail=false;let data={untouched:'keep',correctAnswers:{listening:{old:{correct:true}}}};let writes=0;
  const auth={currentUser:null};
- Object.assign(env.context,{initializeApp:()=>({}),getAuth:()=>auth,getFirestore:()=>({}),
+ Object.assign(env.context,{getApp:()=>({}),initializeApp:()=>({}),getAuth:()=>auth,getFirestore:()=>({}),
   doc:(_db,...path)=>{assert.deepEqual(path,['japanese','japan']);return path},GoogleAuthProvider:class{},
   signInWithPopup:async()=>{},signOut:async()=>{},serverTimestamp:()=> 'server-time',
   onAuthStateChanged:(_auth,cb)=>{authChanged=cb},
@@ -31,8 +31,9 @@ function connect(env) {
    }});
   },
  });
- vm.runInContext(fs.readFileSync('firebase-progress.js','utf8').replace(/^import .*;\n/gm,''),env.context);
- return {signIn(email='maxbye@gmail.com'){auth.currentUser={email};authChanged(auth.currentUser)},reject(value){fail=value},get data(){return data},get writes(){return writes}};
+ env.context.PracticeSync={fail:message=>{env.context.document.querySelector('#cloud-status-text').textContent=message;}};
+ vm.runInContext(fs.readFileSync('firebase-answers.js','utf8').replace(/^import .*;\n/gm,''),env.context);
+ return {signIn(email='maxbye@gmail.com'){auth.currentUser={email,emailVerified:true};authChanged(auth.currentUser)},reject(value){fail=value},get data(){return data},get writes(){return writes}};
 }
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
 test('only correct grades enter the durable outbox; matching corrections update that attempt',()=>{

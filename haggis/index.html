@@ -12,10 +12,11 @@
   <link rel="stylesheet" href="../practice-win.css?v=flat-feedback-3" />
   <link rel="stylesheet" href="../app-ui.css?v=1" />
 <link rel="stylesheet" href="haggis.css?v=icons-1" />
+<link rel="stylesheet" href="../cloud-owner.css?v=1">
 </head>
-<body>
+<body class="cloud-loading" data-practice-app="burns">
   <div id="answer-win" class="answer-win" role="status" aria-live="polite" hidden></div>
-  <main class="app-shell">
+  <main class="app-shell" inert>
     <header class="site-header">
       <a class="brand" href="./"><span class="brand-mark"><img src="haggis.svg" alt="" width="40" height="40" /></span><span><strong>A wee bit of Burns</strong><small>A little practice. A lasting memory.</small></span></a>
     </header>
@@ -28,7 +29,7 @@
       <button id="practice-tab" type="button" aria-pressed="true" aria-controls="practice-view">My progress</button>
       <button id="piece-tab" type="button" aria-pressed="false" aria-controls="piece-view">Finished piece</button>
     </nav>
-    <p id="storage-notice" class="notice" role="status" hidden>Your browser could not save this session. Keep this page open to continue.</p>
+    <p id="storage-notice" class="notice" role="status" hidden>Your progress could not be saved. Keep this page open to continue.</p>
     <section id="practice-view" aria-labelledby="practice-title">
       <div class="quest-topline"><div><p class="eyebrow">Robert Burns · 1786</p><h1 id="practice-title">Address to a Haggis</h1></div><span class="edition">Opening three stanzas · ~1 min</span></div>
       <p class="intro">The famous opening, from “Fair fa’” to the carving of the haggis. Learn a few words at a time, with two-word hints when you stumble.</p>
@@ -62,9 +63,11 @@
       <p class="intro">About a minute aloud. Read it here, then switch back to practise from memory.</p>
       <div id="finished-poem" class="writing-card poem-text"></div>
     </section>
-    <footer class="site-footer"><span>Progress stays on this browser and device.</span><span>Public-domain <a href="https://www.scottishpoetrylibrary.org.uk/poem/address-haggis/" target="_blank" rel="noopener noreferrer">Poem · Scottish Poetry Library ↗</a></span></footer>
+    <footer class="site-footer"><span>Progress is saved to Firebase when signed in.</span><span>Public-domain <a href="https://www.scottishpoetrylibrary.org.uk/poem/address-haggis/" target="_blank" rel="noopener noreferrer">Poem · Scottish Poetry Library ↗</a></span></footer>
   </main>
-  <script src="../practice-ui.js?v=flat-feedback-2"></script>
-  <script src="poem.js?v=1"></script><script src="core.js?v=1"></script><script src="haggis.js?v=1"></script>
+  <script data-practice-src="../practice-ui.js?v=cloud-truth-1"></script>
+  <script data-practice-src="poem.js?v=1"></script><script data-practice-src="core.js?v=1"></script><script data-practice-src="haggis.js?v=cloud-truth-1"></script>
+<footer class="owner-footer"><a href="#sign-in" id="owner-login">I am max</a><span id="owner-status" role="status" aria-live="polite">Sign in to load your progress.</span></footer>
+<script src="../practice-state.js?v=1"></script><script type="module" src="../firebase-progress.js?v=cloud-truth-1"></script>
 </body>
 </html>
