@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),model=require('../practice-state.js');
 function setup(){
- let user=null,authCallback,listener,writes=0,denied=false,reloads=0;
+ let user=null,authCallback,listener,writes=0,denied=false,reloads=0,gate;
  const data={stamps:{},dailyCounts:{},practiceState:Object.fromEntries(Object.entries(model.seed({})).map(([key,value])=>[key,{value,revision:'initial'}]))};
  const timers=[],events={},main={inert:true},link={addEventListener(_,fn){this.click=fn;}},status={textContent:''};
  const auth={get currentUser(){return user;}},snapshot=()=>({data:()=>structuredClone(data),metadata:{fromCache:false,hasPendingWrites:false}});
@@ -11,9 +11,9 @@ function setup(){
   initializeApp:()=>({}),getAuth:()=>auth,getFirestore:()=>({}),doc:(_,a,b)=>a+'/'+b,
   GoogleAuthProvider:class{setCustomParameters(){}},signInWithPopup:async()=>{},onAuthStateChanged:(_,fn)=>{authCallback=fn;},
   getDocFromServer:async()=>snapshot(),onSnapshot:(_,opts,fn)=>{listener=fn;return()=>{listener=null;};},serverTimestamp:()=> 'now',
-  runTransaction:async(_,fn)=>{await fn({get:async()=>snapshot(),set:(_,patch)=>{if(denied)throw Error('Denied');Object.assign(data,patch);writes++;}});},
+  runTransaction:async(_,fn)=>{if(gate)await gate;await fn({get:async()=>snapshot(),set:(_,patch)=>{if(denied)throw Error('Denied');Object.assign(data,patch);writes++;}});},
  };ctx.window=ctx;vm.createContext(ctx);vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../firebase-progress.js'),'utf8').replace(/^import .*;\n/gm,''),ctx);
- return {ctx,data,main,status,link,get writes(){return writes;},get reloads(){return reloads;},deny(){denied=true;},async login(){user={uid:'max',email:'maxbye@gmail.com',emailVerified:true};await authCallback(user);},async flush(){await timers.at(-1)?.();},publish(){listener?.(snapshot());}};
+ return {ctx,data,main,status,link,get writes(){return writes;},get reloads(){return reloads;},pause(){let release;gate=new Promise(resolve=>release=resolve);return release;},deny(){denied=true;},async login(){user={uid:'max',email:'maxbye@gmail.com',emailVerified:true};await authCallback(user);},async flush(){await timers.at(-1)?.();},publish(){listener?.(snapshot());}};
 }
 test('practice reads cloud state and commits state plus calendar projection together',async()=>{
  const app=setup();await app.login();assert.equal(app.main.inert,false);
@@ -31,4 +31,11 @@ test('rejected writes leave Firebase unchanged and disable editing; offline read
 });
 test('a remote confirmed state change causes a fresh load rather than keeping a stale in-memory draft',async()=>{
  const app=setup();await app.login();app.data.practiceState[model.keys.burns]={value:'{"draft":{"text":"remote"}}',revision:'remote'};app.publish();assert.equal(app.reloads,1);
+});
+
+test('navigation waits for an in-flight save, including changes typed while that save was pending',async()=>{
+ const app=setup();await app.login();const release=app.pause(),key=model.keys.burns;
+ app.ctx.PracticeStorage.setItem(key,'{"draft":{"text":"first"}}');const first=app.flush();
+ app.ctx.PracticeStorage.setItem(key,'{"draft":{"text":"latest"}}');let finished=false;const waiting=app.flush().then(()=>{finished=true;});
+ await new Promise(resolve=>setImmediate(resolve));assert.equal(finished,false);release();await Promise.all([first,waiting]);assert.equal(finished,true);assert.match(app.data.practiceState[key].value,/latest/);assert.equal(app.status.textContent,'Saved to Firebase.');
 });

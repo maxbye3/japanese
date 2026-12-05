@@ -5,7 +5,7 @@ const app=initializeApp({apiKey:'AIzaSyAYu4teVOnU2Hzg_ImPRGxMIiCu7gMOwQg',authDo
 const auth=getAuth(app),db=getFirestore(app),target=doc(db,'calendar','calendar'),answersTarget=doc(db,'japanese','japan');
 const main=document.querySelector('main'),link=document.querySelector('#owner-login'),status=document.querySelector('#owner-status');
 const keys=Object.values(window.PracticeState.keys),memory=new Map(),confirmed=new Map(),pending=new Map(),owned=new Set();
-let ready=false,booted=false,booting=false,saving=false,failed=false,generation=0,unsubscribe,timer,reloadNeeded=false,conflicted=false,reloading=false,errorText='';
+let ready=false,booted=false,booting=false,saving=false,failed=false,generation=0,unsubscribe,timer,reloadNeeded=false,conflicted=false,reloading=false,errorText='',saveWaiters=[];
 const owner=user=>user?.email?.toLowerCase()==='maxbye@gmail.com'&&user.emailVerified;
 main.inert=true;
 function render(){
@@ -52,7 +52,8 @@ function observe(data){
  if(foreign){if(saving||pending.size)reloadNeeded=true;else location.reload();}
 }
 async function flush(){
- if(saving||failed||!ready||!owner(auth.currentUser)||!navigator.onLine){render();return;}
+ if(saving)return new Promise(resolve=>saveWaiters.push(resolve));
+ if(failed||!ready||!owner(auth.currentUser)||!navigator.onLine){render();return;}
  const token=generation,uid=auth.currentUser.uid;saving=true;render();
  try{
   while(pending.size&&token===generation){
@@ -79,7 +80,7 @@ async function flush(){
   }
   if(reloadNeeded&&!pending.size){reloading=true;location.reload();}
  }catch(error){if(token===generation){backup();conflicted=error.message.includes('another device');fail(conflicted?'Progress changed on another device. Your pending work is kept here. Click “I am max” to load Firebase.':'Could not save to Firebase. Keep this page open and click “I am max” to retry.');}}
- finally{saving=false;if(token===generation)render();}
+ finally{saving=false;for(const resolve of saveWaiters.splice(0))resolve();if(token===generation)render();}
 }
 async function boot(){
  booting=true;
