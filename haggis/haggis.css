@@ -1,4 +1,4 @@
-.mode-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mode-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .mode-nav button, .mode-nav .shared-calendar-link { width: 100%; min-width: 0; }
 .poem-text { white-space: pre-line; font-size: clamp(17px, 3vw, 21px); line-height: 1.9; }
 .edition { flex-shrink: 1; font-size: 12px; }

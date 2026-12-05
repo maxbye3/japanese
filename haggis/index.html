@@ -8,10 +8,10 @@
   <title>Address to a Haggis · Robert Burns</title>
   <link rel="icon" href="haggis.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="../gettysburg/gettysburg.css?v=calendar-app-1" />
-  <link rel="stylesheet" href="../practice-switcher.css?v=1" />
+  <link rel="stylesheet" href="../practice-switcher.css?v=icons-1" />
   <link rel="stylesheet" href="../practice-win.css?v=flat-feedback-3" />
   <link rel="stylesheet" href="../app-ui.css?v=1" />
-<link rel="stylesheet" href="haggis.css?v=1" />
+<link rel="stylesheet" href="haggis.css?v=icons-1" />
 </head>
 <body>
   <div id="answer-win" class="answer-win" role="status" aria-live="polite" hidden></div>
@@ -20,13 +20,13 @@
       <a class="brand" href="./"><span class="brand-mark"><img src="haggis.svg" alt="" width="40" height="40" /></span><span><strong>A wee bit of Burns</strong><small>A little practice. A lasting memory.</small></span></a>
     </header>
     <nav class="practice-switcher" aria-label="Choose what to learn">
-      <a href="../"><span class="practice-switch-icon" aria-hidden="true">カ</span><span>Japanese</span></a>
-      <a href="./" aria-current="page"><span class="practice-switch-icon" aria-hidden="true"><img src="haggis.svg" width="26" height="26" alt="" /></span><span>Address to a Haggis</span></a>
-    </nav>
+      <a href="../" aria-label="Japanese"><span class="practice-switch-icon" aria-hidden="true">カ</span></a>
+      <a href="./" aria-current="page" aria-label="Address to a Haggis"><span class="practice-switch-icon" aria-hidden="true"><img src="haggis.svg" width="26" height="26" alt="" /></span></a>
+    <a id="calendar-tab" href="/cal/" aria-label="Calendar"><span class="practice-switch-icon" aria-hidden="true"><img src="../assets/calendar.svg" width="26" height="26" alt="" /></span></a>
+      </nav>
     <nav class="mode-nav" aria-label="Practice modes">
       <button id="practice-tab" type="button" aria-pressed="true" aria-controls="practice-view">My progress</button>
       <button id="piece-tab" type="button" aria-pressed="false" aria-controls="piece-view">Finished piece</button>
-      <a id="calendar-tab" class="shared-calendar-link" href="/cal/">Shared calendar →</a>
     </nav>
     <p id="storage-notice" class="notice" role="status" hidden>Your browser could not save this session. Keep this page open to continue.</p>
     <section id="practice-view" aria-labelledby="practice-title">
