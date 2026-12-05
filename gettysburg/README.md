@@ -1,3 +1,5 @@
+> Completed 5 December 2026. The entry page now redirects to [Robert Burns practice](../haggis/). All `gettysburg-practice-v1` and `gettysburg-activity-v1` storage is preserved; the notes below describe the archived practice implementation. The calendar carries a special gold completion stamp on 5 December 2026.
+
 # Four Score · Gettysburg practice
 
 A separate version of the practice site at `/japanese/gettysburg/`. Open `index.html` through a static web server. It needs no backend, build, account, dependencies, or API keys.

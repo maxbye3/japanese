@@ -32,7 +32,7 @@ Kanji history and review have separate browser storage and survive the katakana/
 
 The sign bank covers the everyday sign vocabulary illustrated by the Japan Foundation's [Irodori word lists](https://www.irodori.jpf.go.jp/en/resources.html) and railway terminology used by [JR Central](https://global.jr-central.co.jp/en/tickets/type/combinations.html).
 
-The calendar awards separate stamps: coral カ for completing 10 correct katakana words, teal ♪ for completing all 10 listening translations, and gold 漢 for answering at least 10 kanji questions, including reviews. Once you answer more than ten questions on a date, its kanji stamp includes your total correct answers that day (for example, “漢 17”). Wrong answers and full meaning reveals do not count as correct; clues and reading hints are allowed. Retest answers are included in both the correct count and total attempted. The accessible calendar label also states the correct count and total attempted. Scores update as you continue and are archived across reloads and local-day rollover. Older stamps without surviving answers keep their plain symbol rather than inventing a score. On upgrade, answers still present in a saved review round are credited once; older completed review rounds cannot be reconstructed. A date can hold all three stamps. The calendar badge and total count category stamps, not extra answers. Replaying a listening set preserves its earned stamp without adding another.
+The calendar awards separate stamps: coral カ for completing 10 correct katakana words, teal ♪ for completing all 10 listening translations, and gold 漢 for answering at least 10 kanji questions, including reviews. **Month** shows stamps only. **Week** shows checked Burns words and successful Japanese exercises beside their category stamps, plus the day’s Japanese total. Partial successes appear in Week before earning a full daily stamp. Wrong answers and full kanji meaning reveals do not count as correct; clues and reading hints are allowed. Corrections update the daily count. Listening counts persist in `listeningDailyStats` within the existing practice storage, including repeated daily sets and local-day rollover. Older listening days without saved counts cannot be reconstructed; no scores are invented.
 
 Listening and kanji completions are archived by local date, so stamps remain after a new daily set arrives. Existing saved katakana completions and any completed listening/kanji daily sessions still in storage are backfilled. Earlier sessions that were already replaced before this feature cannot be reconstructed. Resetting katakana/listening clears their stamps; kanji stamps remain with the protected kanji history.
 
@@ -48,7 +48,7 @@ Katakana and kanji now check and advance in one click. Listening reveals **Corre
 
 Listening is now entirely Hard N5, with 60 new exercises. Kanji has 30 beginner entries; new kanji selection favours those basics with a 70% chance whenever eligible basics remain. Kanji avoids repeats among new signs, and saved misses return in review.
 
-Both apps link to the separate calendar app. Opening Gettysburg or any interaction with it earns a daily top hat, alongside Japanese stamps, and counts towards the shared practice streak. Old completed-recitation records remain saved and contribute their dates. Drafts and Japanese answers still use separate storage. Opening the page, clicking, scrolling, focusing, typing or checking even an empty draft all count. There is no separate Gettysburg calendar.
+Both apps link to the separate calendar app. Opening or interacting with Burns earns a daily Scottish stamp and counts towards the shared practice streak. Historical Gettysburg hats, completions, Japanese stamps, check-ins and rewards are preserved. Gettysburg’s special completion stamp is dated 5 December 2026.
 
 Run `node --test tests/practice-flow.test.cjs` for the new answer-flow regression checks. Older tests describing a separate result/Next screen or the smaller beginner bank predate this flow.
 
@@ -75,13 +75,11 @@ Run `node --test tests/*.test.cjs` to check daily selection, saved progress, rol
 
 
 
-## Gettysburg Address version
+## Robert Burns practice
 
-[Four Score](gettysburg/) is a separate writing-from-memory version: type the speech, receive the next two words after a mistake, and earn a daily top-hat stamp on the shared calendar for any interaction. Its draft and history use separate browser storage. See [its README](gettysburg/README.md).
+[A wee bit of Burns](haggis/) replaces the finished Gettysburg Address with the famous opening three stanzas of *Address to a Haggis*. Switch between **My progress** and **Finished piece** to practise and read the excerpt. Two-word hints help after mistakes, and a cheerful tartan haggis marks each day you engage. See [its README](haggis/README.md) for counting and storage details.
 
-A prominent **Japanese / Gettysburg Address** navigation switch appears above the mode tabs on both pages. Switching pages keeps each app’s saved practice separate.
-
-Listening now uses only the new Hard N5 bank; the older N4 and short N5 listening phrases have been retired. Run `node --test tests/hard-n5-listening.test.cjs tests/practice-flow.test.cjs tests/listening-review-priority.test.cjs` for bank migration, saved progress, daily selection, review and answer-flow checks.
+The **Japanese / Address to a Haggis** switch keeps both apps’ practice separate. Existing Gettysburg bookmarks redirect to Burns; historical Gettysburg browser storage is retained.
 
 ## Daily check-ins
 

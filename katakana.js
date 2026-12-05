@@ -658,6 +658,7 @@
         katakanaReviewQueue: Array.isArray(saved.katakanaReviewQueue) ? saved.katakanaReviewQueue : [],
         lastKatakanaGrade: saved.lastKatakanaGrade && typeof saved.lastKatakanaGrade === 'object' ? saved.lastKatakanaGrade : null,
         listeningSession: saved.listeningSession && typeof saved.listeningSession === 'object' ? saved.listeningSession : null,
+        listeningDailyStats: saved.listeningDailyStats && typeof saved.listeningDailyStats === 'object' ? saved.listeningDailyStats : {},
         usedListeningPhrases: Array.isArray(saved.usedListeningPhrases)
           ? saved.usedListeningPhrases
           : (Array.isArray(saved.listeningAnswers) ? saved.listeningAnswers.filter(Boolean).map((answer) => answer.id) : []),
@@ -676,6 +677,12 @@
   }
 
   function saveState() {
+    state.listeningDailyStats ||= {};
+    const session = state.listeningSession;
+    if (session?.date && Array.isArray(session.answers)) {
+      const previous = state.listeningDailyStats[session.date]?.previous || 0;
+      state.listeningDailyStats[session.date] = { previous, correct: previous + session.answers.filter(answer => answer.gotIt).length };
+    }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }
 
@@ -849,6 +856,7 @@
       used.add(phrase.id);
     }
     state.usedListeningPhrases = [...used];
+    saveState(); // Keep the departing day’s listening count before replacing its session.
     state.listeningSession = { date, phraseIds: selected, answers: [] };
     saveState();
     return state.listeningSession;
@@ -1174,6 +1182,8 @@
   elements.listeningRestart.addEventListener('click', () => {
     stopListeningAudio();
     const session = getListeningSession();
+    saveState();
+    state.listeningDailyStats[session.date].previous = state.listeningDailyStats[session.date].correct;
     session.answers = [];
     session.showGradedAnswer = false;
     listeningAttempt = null;

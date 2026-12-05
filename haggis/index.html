@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#2c3e50" />
+  <meta name="description" content="Learn the famous opening of Robert Burns’s Address to a Haggis. About a minute, with two-word hints and a Scottish calendar stamp." />
+  <title>Address to a Haggis · Robert Burns</title>
+  <link rel="icon" href="haggis.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="../gettysburg/gettysburg.css?v=calendar-app-1" />
+  <link rel="stylesheet" href="../practice-switcher.css?v=1" />
+  <link rel="stylesheet" href="../practice-win.css?v=flat-feedback-3" />
+  <link rel="stylesheet" href="../app-ui.css?v=1" />
+<link rel="stylesheet" href="haggis.css?v=1" />
+</head>
+<body>
+  <div id="answer-win" class="answer-win" role="status" aria-live="polite" hidden></div>
+  <main class="app-shell">
+    <header class="site-header">
+      <a class="brand" href="./"><span class="brand-mark"><img src="haggis.svg" alt="" width="40" height="40" /></span><span><strong>A wee bit of Burns</strong><small>A little practice. A lasting memory.</small></span></a>
+    </header>
+    <nav class="practice-switcher" aria-label="Choose what to learn">
+      <a href="../"><span class="practice-switch-icon" aria-hidden="true">カ</span><span>Japanese</span></a>
+      <a href="./" aria-current="page"><span class="practice-switch-icon" aria-hidden="true"><img src="haggis.svg" width="26" height="26" alt="" /></span><span>Address to a Haggis</span></a>
+    </nav>
+    <nav class="mode-nav" aria-label="Practice modes">
+      <button id="practice-tab" type="button" aria-pressed="true" aria-controls="practice-view">My progress</button>
+      <button id="piece-tab" type="button" aria-pressed="false" aria-controls="piece-view">Finished piece</button>
+      <a id="calendar-tab" class="shared-calendar-link" href="/cal/">Shared calendar →</a>
+    </nav>
+    <p id="storage-notice" class="notice" role="status" hidden>Your browser could not save this session. Keep this page open to continue.</p>
+    <section id="practice-view" aria-labelledby="practice-title">
+      <div class="quest-topline"><div><p class="eyebrow">Robert Burns · 1786</p><h1 id="practice-title">Address to a Haggis</h1></div><span class="edition">Opening three stanzas · ~1 min</span></div>
+      <p class="intro">The famous opening, from “Fair fa’” to the carving of the haggis. Learn a few words at a time, with two-word hints when you stumble.</p>
+      <div class="progress-heading"><span id="progress-description">Begin with the opening words.</span><span><strong id="word-count">0</strong> / <span id="word-total">100</span> words</span></div>
+      <div id="progress-track" class="progress-track" role="progressbar" aria-label="Words checked in order" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progress-fill"></span></div>
+      <div id="writing-card" class="writing-card">
+        <div class="card-meta"><span>Write it. Remember it.</span><span id="hint-count">0 hints used</span></div>
+        <form id="recitation-form">
+          <label for="recitation">Your Burns excerpt</label>
+          <p id="writing-help" class="field-help">Start at the beginning and keep adding to your text. Extra numbers, capital letters, punctuation, and line breaks don’t affect your score.</p>
+          <textarea id="recitation" name="recitation" rows="10" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="writing-help" placeholder="Take a breath. How does it begin?"></textarea>
+          <div class="form-actions"><button id="check-answer" class="primary-button" type="submit">Check my words <span aria-hidden="true">↗</span></button><span class="keyboard-tip">Ctrl / ⌘ + Enter to check</span></div>
+        </form>
+        <div id="answer-feedback" class="answer-feedback" role="status" aria-live="polite" aria-atomic="true" hidden>
+          <strong id="feedback-title"></strong><p id="feedback-message"></p>
+          <div id="two-word-hint" class="two-word-hint" hidden><span>Your next two words</span><strong id="hint-words"></strong><small>Type them yourself, then keep going.</small></div>
+        </div>
+        <div id="completion" class="completion" role="status" aria-live="polite" hidden>
+          <img class="earned-hat" src="haggis.svg" width="110" height="110" alt="" />
+          <p class="eyebrow">A toast to you</p><h2>A wee masterpiece. From you.</h2>
+          <p id="completion-message"></p>
+          <div class="completion-actions"><button id="write-again" class="primary-button" type="button">Write it again ↗</button><a id="see-calendar" class="text-button" href="/cal/">See shared calendar →</a></div>
+        </div>
+      </div>
+
+      <div class="practice-options"><button id="start-over" class="text-button" type="button">Start this attempt over</button><span>Your draft saves as you type.</span></div>
+    </section>
+    <section id="piece-view" aria-labelledby="piece-title" hidden>
+      <p class="eyebrow">Robert Burns · Opening three stanzas</p>
+      <h1 id="piece-title">Address to a Haggis</h1>
+      <p class="intro">About a minute aloud. Read it here, then switch back to practise from memory.</p>
+      <div id="finished-poem" class="writing-card poem-text"></div>
+    </section>
+    <footer class="site-footer"><span>Progress stays on this browser and device.</span><span>Public-domain <a href="https://www.scottishpoetrylibrary.org.uk/poem/address-haggis/" target="_blank" rel="noopener noreferrer">Poem · Scottish Poetry Library ↗</a></span></footer>
+  </main>
+  <script src="../practice-ui.js?v=flat-feedback-2"></script>
+  <script src="poem.js?v=1"></script><script src="core.js?v=1"></script><script src="haggis.js?v=1"></script>
+</body>
+</html>
