@@ -662,6 +662,8 @@
         usedListeningPhrases: Array.isArray(saved.usedListeningPhrases)
           ? saved.usedListeningPhrases
           : (Array.isArray(saved.listeningAnswers) ? saved.listeningAnswers.filter(Boolean).map((answer) => answer.id) : []),
+        completedListeningPhrases: Array.isArray(saved.completedListeningPhrases) ? saved.completedListeningPhrases : [],
+        listeningNoRepeatVersion: saved.listeningNoRepeatVersion || 0,
         listeningReview: Array.isArray(saved.listeningReview) ? saved.listeningReview : [],
         listeningCompletedDays: [...new Set([
           ...(Array.isArray(saved.listeningCompletedDays) ? saved.listeningCompletedDays : []),
@@ -672,7 +674,7 @@
         currentQuestion: saved.currentQuestion && typeof saved.currentQuestion === 'object' ? saved.currentQuestion : null,
       };
     } catch {
-      return { usedWords: [], wrongAnswers: [], lastKatakanaGrade: null, listeningSession: null, usedListeningPhrases: [], listeningReview: [], listeningCompletedDays: [], days: {}, currentQuestion: null };
+      return { usedWords: [], wrongAnswers: [], lastKatakanaGrade: null, listeningSession: null, usedListeningPhrases: [], completedListeningPhrases: [], listeningReview: [], listeningCompletedDays: [], days: {}, currentQuestion: null };
     }
   }
 
@@ -829,29 +831,44 @@
     const date = dateKey(new Date());
     const session = state.listeningSession;
     const phraseIds = new Set(PHRASES.map((phrase) => phrase.id));
+    state.completedListeningPhrases ||= [];
+    for (const answer of session?.answers || []) {
+      state.completedListeningPhrases = state.completedListeningPhrases.filter(id => id !== answer.id);
+      if (answer.gotIt) state.completedListeningPhrases.push(answer.id);
+    }
+    const completed = new Set(state.completedListeningPhrases);
+    state.listeningReview = state.listeningReview.filter(answer => answer && !completed.has(answer.id));
+    state.usedListeningPhrases = [...new Set([...state.usedListeningPhrases, ...completed])];
+    // Remove already understood prompts from the unanswered portion of a saved set.
+    if (session && Array.isArray(session.answers) && Array.isArray(session.phraseIds)) {
+      const count = session.answers.length;
+      const pending = session.phraseIds.slice(count).filter(id => !completed.has(id));
+      if (pending.length !== session.phraseIds.length - count) {
+        session.phraseIds = [...session.phraseIds.slice(0, count), ...pending];
+        saveState();
+      }
+    }
     // Retired exercises must disappear from saved review and selection history too.
     state.listeningReview = state.listeningReview.filter((answer) => answer && phraseIds.has(answer.id));
     state.usedListeningPhrases = state.usedListeningPhrases.filter((id) => phraseIds.has(id));
     if (session && session.date === date
-      && Array.isArray(session.phraseIds) && session.phraseIds.length === LISTENING_SIZE
-      && new Set(session.phraseIds).size === LISTENING_SIZE
+      && Array.isArray(session.phraseIds) && session.phraseIds.length <= LISTENING_SIZE
+      && new Set(session.phraseIds).size === session.phraseIds.length
       && session.phraseIds.every((id) => phraseIds.has(id))
-      && Array.isArray(session.answers) && session.answers.length <= LISTENING_SIZE) return session;
+      && Array.isArray(session.answers) && session.answers.length <= session.phraseIds.length) return session;
 
     stopListeningAudio();
     listeningAttempt = null;
-    let used = new Set(state.usedListeningPhrases.filter((id) => phraseIds.has(id)));
+    const used = new Set(state.usedListeningPhrases.filter((id) => phraseIds.has(id)));
     // Most recently missed phrases lead the daily ten, even if used in this cycle.
     const selected = [...new Set(state.listeningReview.filter(Boolean).map((answer) => answer.id).reverse())]
       .filter((id) => phraseIds.has(id)).slice(0, LISTENING_SIZE);
     selected.forEach((id) => used.add(id));
     while (selected.length < LISTENING_SIZE) {
       let available = PHRASES.filter((phrase) => !used.has(phrase.id));
-      if (!available.length) {
-        // Start a new cycle, keeping this day's phrases distinct at the boundary.
-        used = new Set(selected);
-        available = PHRASES.filter((phrase) => !used.has(phrase.id));
-      }
+      // Unanswered reservations may be retried, but understood phrases are retired permanently.
+      if (!available.length) available = PHRASES.filter(phrase => !completed.has(phrase.id) && !selected.includes(phrase.id));
+      if (!available.length) break;
       const phrase = available[Math.floor(Math.random() * available.length)];
       selected.push(phrase.id);
       used.add(phrase.id);
@@ -941,15 +958,18 @@
     if (!answer) return;
     answer.gotIt = !answer.gotIt;
     window.JapaneseCloud?.record('listening', PHRASES.find(entry => entry.id === answer.id), answer, answer.gotIt);
+    state.completedListeningPhrases = state.completedListeningPhrases.filter(id => id !== answer.id);
+    if (answer.gotIt) state.completedListeningPhrases.push(answer.id);
     answer.manuallyGraded = true;
     state.listeningReview = state.listeningReview.filter((entry) => entry && entry.id !== answer.id);
     if (!answer.gotIt) state.listeningReview.push({ id: answer.id, translation: answer.translation });
     saveState();
     renderListeningCorrection();
     renderListeningReview();
-    if (session.answers.length === LISTENING_SIZE) {
+    if (session.answers.length >= session.phraseIds.length) {
+      elements.listeningRestart.hidden = !PHRASES.some(phrase => !state.completedListeningPhrases.includes(phrase.id));
       const understood = session.answers.filter((entry) => entry.gotIt).length;
-      elements.listeningSummary.textContent = `You marked ${understood} of ${LISTENING_SIZE} as understood. Come back tomorrow for a new set, or replay saved phrases below.`;
+      elements.listeningSummary.textContent = `You marked ${understood} of ${session.phraseIds.length} as understood. Correct phrases will not be asked again. Continue with saved misses and unseen phrases, if any remain.`;
     }
   });
 
@@ -957,11 +977,11 @@
     const session = getListeningSession();
     const count = session.answers.length;
     const graded = Boolean(session.showGradedAnswer && count);
-    const done = count === LISTENING_SIZE && !graded;
+    const done = count >= session.phraseIds.length && !graded;
     elements.listeningDate.textContent = formatToday();
     elements.listeningCount.textContent = String(count);
-    elements.listeningProgress.style.width = `${count / LISTENING_SIZE * 100}%`;
-    elements.listeningStep.textContent = done ? 'Complete' : `Phrase ${graded ? count : count + 1} of ${LISTENING_SIZE}`;
+    elements.listeningProgress.style.width = `${session.phraseIds.length ? count / session.phraseIds.length * 100 : 0}%`;
+    elements.listeningStep.textContent = done ? 'Complete' : `Phrase ${graded ? count : count + 1} of ${session.phraseIds.length}`;
     elements.listeningPrompt.hidden = done;
     elements.listeningInstruction.textContent = 'Listen again if you need to. Catch the times, quantities, negatives and changes of plan.';
     elements.listeningForm.hidden = done || graded;
@@ -974,11 +994,14 @@
     elements.listeningTranscript.hidden = true;
     window.KanjiTooltips.render(elements.listeningJapanese, '');
     elements.listeningDone.hidden = !done;
+    const remaining = PHRASES.some(phrase => !state.completedListeningPhrases.includes(phrase.id));
+    elements.listeningRestart.hidden = !done || !remaining;
+    if (done && !session.phraseIds.length) elements.listeningSummary.textContent = 'No new listening exercises remain. Correct phrases stay completed; any saved misses can still be reviewed.';
     elements.audioStatus.hidden = true;
     elements.listeningInput.value = '';
-    if (done) {
+    if (done && session.phraseIds.length) {
       const understood = session.answers.filter((answer) => answer && answer.gotIt).length;
-      elements.listeningSummary.textContent = `You marked ${understood} of ${LISTENING_SIZE} as understood. Come back tomorrow for a new set, or replay saved phrases below.`;
+      elements.listeningSummary.textContent = `You marked ${understood} of ${session.phraseIds.length} as understood. Correct phrases will not be asked again. Continue with saved misses and unseen phrases, if any remain.`;
     }
     if (graded) {
       const answer = session.answers.at(-1);
@@ -1029,6 +1052,8 @@
     const answer = { id: phrase.id, translation: listeningAttempt, gotIt };
     window.JapaneseCloud?.record('listening', phrase, answer, gotIt);
     session.answers.push(answer);
+    state.completedListeningPhrases = state.completedListeningPhrases.filter(id => id !== phrase.id);
+    if (gotIt) state.completedListeningPhrases.push(phrase.id);
     if (session.answers.length === LISTENING_SIZE && !state.listeningCompletedDays.includes(session.date)) {
       state.listeningCompletedDays.push(session.date);
     }
@@ -1187,10 +1212,10 @@
   elements.listeningRestart.addEventListener('click', () => {
     stopListeningAudio();
     const session = getListeningSession();
+    if (session.answers.length < session.phraseIds.length) return;
     saveState();
     state.listeningDailyStats[session.date].previous = state.listeningDailyStats[session.date].correct;
-    session.answers = [];
-    session.showGradedAnswer = false;
+    state.listeningSession = null;
     listeningAttempt = null;
     saveState();
     renderListening();
@@ -1200,7 +1225,7 @@
     (window.PracticeStorage || localStorage).removeItem(STORAGE_KEY);
     stopListeningAudio();
     listeningAttempt = null;
-    state = { usedWords: [], wrongAnswers: [], lastKatakanaGrade: null, listeningSession: null, usedListeningPhrases: [], listeningReview: [], listeningCompletedDays: [], days: {}, currentQuestion: null };
+    state = { usedWords: [], wrongAnswers: [], lastKatakanaGrade: null, listeningSession: null, usedListeningPhrases: [], completedListeningPhrases: [], listeningReview: [], listeningCompletedDays: [], days: {}, currentQuestion: null };
     setView('quest');
     renderReview();
     renderQuestion();

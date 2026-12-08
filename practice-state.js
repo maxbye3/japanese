@@ -20,6 +20,21 @@ function seed(calendar,answers={}){
  const words=Object.fromEntries(Object.entries(calendar.dailyCounts||{}).filter(([,v])=>number(v.burns)>0).map(([date,v])=>[date,{'firebase-history':v.burns}]));
  return {[keys.quest]:JSON.stringify(quest),[keys.kanji]:JSON.stringify(kanji),[keys.burns]:'{}',[keys.activity]:JSON.stringify(calendar.stamps?.burns||{}),[keys.words]:JSON.stringify(words)};
 }
+// Recover correct history even when the old selector has already recycled its used IDs.
+function migrateListening(quest,answers={}){
+ if(quest.listeningNoRepeatVersion===1)return quest;
+ const completed=new Set(quest.completedListeningPhrases||[]),used=new Set(quest.usedListeningPhrases||[]);
+ for(const [id,record]of Object.entries(answers.listening||{})){
+  const phraseId=String(record.id??id);used.add(phraseId);
+  if(record.correct&&!record.assisted)completed.add(phraseId);
+ }
+ for(const answer of quest.listeningSession?.answers||[]){
+  used.add(answer.id);
+  if(answer.gotIt)completed.add(answer.id);else completed.delete(answer.id);
+ }
+ return {...quest,usedListeningPhrases:[...used],completedListeningPhrases:[...completed],
+  listeningReview:(quest.listeningReview||[]).filter(answer=>answer&&!completed.has(answer.id)),listeningNoRepeatVersion:1};
+}
 function project(calendar,states){
  const quest=decode(states,keys.quest),kanji=decode(states,keys.kanji),activity=decode(states,keys.activity),words=decode(states,keys.words);
  const stamps={...calendar.stamps},migrations={...calendar.migrations},counts=JSON.parse(JSON.stringify(calendar.dailyCounts||{}));
@@ -46,5 +61,5 @@ function project(calendar,states){
  for(const [date,attempts]of Object.entries(words))day(date).burns=Object.values(attempts||{}).reduce((sum,n)=>sum+number(n),0);
  return {stamps,migrations,dailyCounts:counts,kanjiStats:kanji.dailyStats||{}};
 }
-const api={keys,seed,project};if(typeof module==='object'&&module.exports)module.exports=api;else root.PracticeState=api;
+const api={keys,seed,project,migrateListening};if(typeof module==='object'&&module.exports)module.exports=api;else root.PracticeState=api;
 })(typeof window==='object'?window:globalThis);

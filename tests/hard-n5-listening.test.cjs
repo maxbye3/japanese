@@ -39,17 +39,17 @@ test('a completed retired session still contributes its stamp when switched to t
  const saved=new Map([[key,JSON.stringify({listeningSession:{date:'2026-10-15',phraseIds:[],answers:Array.from({length:10},()=>({id:'repeat',gotIt:true}))}})]]);
  const app=launch({saved});assert.ok(app.state().listeningCompletedDays.includes('2026-10-15'));
 });
-test('six daily sets exhaust the new bank without fresh repeats; next cycle stays distinct',()=>{
+test('six completed daily sets retire all sixty phrases permanently',()=>{
  const saved=new Map(),seen=new Set();
  for(let day=0;day<6;day++){
   const app=launch({saved,clock:{now:localDay(day)}});
   const ids=app.state().listeningSession.phraseIds;assert.equal(new Set(ids).size,10);
   ids.forEach(id=>{assert.ok(!seen.has(id));seen.add(id);});
-  for(let i=0;i<10;i++)app.marks[0].listeners.click();
+  for(let i=0;i<10;i++){app.els['listening-input'].value='translation';app.els['listening-form'].listeners.submit(event);app.marks[0].listeners.click();}
  }
  assert.equal(seen.size,60);
  const next=launch({saved,clock:{now:localDay(6)}}).state().listeningSession.phraseIds;
- assert.equal(new Set(next).size,10);assert.ok(next.every(id=>seen.has(id)));
+ assert.equal(next.length,0);
 });
 test('new N5 misses lead tomorrow’s set; reload keeps the same phrases and correctable previous answer',()=>{
  let app=launch({random:0});const ids=app.state().listeningSession.phraseIds;

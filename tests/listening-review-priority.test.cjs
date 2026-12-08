@@ -31,7 +31,7 @@ test('yesterday’s misses lead the next daily ten, with fresh phrases filling t
   assert.equal(resumed.els['listening-count'].textContent, '10');
   assert.equal(resumed.state().listeningCompletedDays.length, 2);
   resumed.els['listening-restart'].listeners.click();
-  assert.deepEqual(resumed.state().listeningSession.phraseIds, selected);
+  assert(resumed.state().listeningSession.phraseIds.every(id=>!selected.includes(id)&&!yesterday.includes(id)));
   const tomorrow = launch({ saved: resumed.saved, clock: { now: localDay(2) }, random: 0 });
   assert(tomorrow.state().listeningSession.phraseIds.every((id) => !selected.includes(id) && !yesterday.includes(id)));
 });

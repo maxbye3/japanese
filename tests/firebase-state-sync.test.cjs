@@ -21,9 +21,9 @@ test('practice reads cloud state and commits state plus calendar projection toge
  app.ctx.PracticeStorage.setItem(key,JSON.stringify(value));await app.flush();assert.equal(app.data.dailyCounts['2026-12-05'].katakana,2);assert.equal(app.data.dailyCounts['2026-12-05'].katakanaAccuracy.attempted,3);assert.equal(app.status.textContent,'Saved to Firebase.');
 });
 test('a stale device cannot overwrite a server change, even if a console edit keeps the old revision',async()=>{
- const app=setup();await app.login();const key=model.keys.burns;
+ const app=setup();await app.login();const before=app.writes,key=model.keys.burns;
  app.ctx.PracticeStorage.setItem(key,'{"draft":{"text":"my draft"}}');app.data.practiceState[key].value='{"draft":{"text":"newer server draft"}}';
- await app.flush();assert.equal(app.writes,0);assert.match(app.status.textContent,/another device/);assert.match(app.data.practiceState[key].value,/newer server draft/);assert.equal(app.main.inert,true);
+ await app.flush();assert.equal(app.writes,before);assert.match(app.status.textContent,/another device/);assert.match(app.data.practiceState[key].value,/newer server draft/);assert.equal(app.main.inert,true);
  await app.link.click({preventDefault(){}});assert.equal(app.reloads,1);
 });
 test('rejected writes leave Firebase unchanged and disable editing; offline reads never become successful writes',async()=>{

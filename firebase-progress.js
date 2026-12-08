@@ -110,6 +110,21 @@ async function connect(user){
    });
    snapshot=await getDocFromServer(target);data=snapshot.data()||{};
   }
+  // Atomically repair selection history from the existing Firebase answer archive once.
+  const questKey=window.PracticeState.keys.quest;
+  if(JSON.parse(data.practiceState?.[questKey]?.value||'{}').listeningNoRepeatVersion!==1){
+   await runTransaction(db,async transaction=>{
+    const latest=await transaction.get(target),archive=await transaction.get(answersTarget),current=latest.data()||{};
+    if(token!==generation||!owner(auth.currentUser))throw new Error('Account changed');
+    const record=current.practiceState?.[questKey];
+    const quest=JSON.parse(record?.value||'{}');
+    if(quest.listeningNoRepeatVersion===1)return;
+    const value=window.PracticeState.migrateListening(quest,archive.data()?.correctAnswers||{});
+    const states={...current.practiceState,[questKey]:{value:JSON.stringify(value),revision:crypto.randomUUID()}};
+    transaction.set(target,{...current,...window.PracticeState.project(current,states),practiceState:states,updatedAt:serverTimestamp()});
+   });
+   snapshot=await getDocFromServer(target);data=snapshot.data()||{};
+  }
   if(token!==generation)return;
   observe(data);ready=true;failed=false;render();
   await boot();render();
