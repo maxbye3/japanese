@@ -46,6 +46,8 @@ Your capsule collection appears in the separate calendar app. The streak strip l
 
 Katakana and kanji now check and advance in one click. Listening reveals **Correct** / **Wrong** only after **Compare translation** is submitted, and grading advances to the next phrase. Every Japanese mode has **I don’t know**, which records a miss and advances. The previous answer in every Japanese mode can be corrected from wrong to right or right to wrong on the next question, including after reload, without losing the answer currently being typed. Answer feedback stays fixed at the bottom of the viewport while scrolling: a solid green Correct pill with a check or a solid red pill with the meaning and a cross. Both bounce in and out. Misses show the meaning without “saved for review” text and still remain in review. Reduced-motion settings are respected.
 
+Answer feedback follows the visible viewport on phones, so corrections stay above the on-screen keyboard without scrolling the page. It repositions as the keyboard opens or closes and as the viewport pans, resizes or zooms. Long corrections wrap within the visible width and can scroll inside the banner if needed.
+
 Listening is now entirely Hard N5, with 60 new exercises. Kanji has 30 beginner entries; new kanji selection favours those basics with a 70% chance whenever eligible basics remain. Kanji avoids repeats among new signs, and saved misses return in review.
 
 Both apps link to the separate calendar app. Opening or interacting with Burns earns a daily Scottish stamp and counts towards the shared practice streak. Historical Gettysburg hats, completions, Japanese stamps, check-ins and rewards are preserved. Gettysburg’s special completion stamp is dated 5 December 2026.

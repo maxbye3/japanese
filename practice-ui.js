@@ -2,6 +2,22 @@
   'use strict';
   const activityKey = 'gettysburg-activity-v1';
   const read = (key) => { try { return JSON.parse((window.PracticeStorage || localStorage).getItem(key) || '{}') || {}; } catch { return {}; } };
+  function positionAnswerFeedback() {
+    const viewport = window.visualViewport;
+    const banner = document.querySelector('#answer-win');
+    if (!viewport || !banner) return;
+    // Mobile keyboards shrink/pan the visual viewport, but fixed elements still
+    // use the layout viewport. Keep feedback inside the part that is visible.
+    banner.style.setProperty('--answer-viewport-bottom', `${Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)}px`);
+    banner.style.setProperty('--answer-viewport-center', `${viewport.offsetLeft + viewport.width / 2}px`);
+    banner.style.setProperty('--answer-viewport-width', `${viewport.width}px`);
+    banner.style.setProperty('--answer-viewport-height', `${viewport.height}px`);
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', positionAnswerFeedback);
+    window.visualViewport.addEventListener('scroll', positionAnswerFeedback);
+    window.addEventListener('resize', positionAnswerFeedback);
+  }
   window.PracticeUI = {
     notice(message) { this.win(message, false); },
     win(message = '', celebrate = true) {
@@ -28,6 +44,7 @@
       icon.setAttribute('aria-hidden', 'true');
       icon.textContent = celebrate ? '✓' : '×';
       banner.replaceChildren(copy, icon);
+      positionAnswerFeedback();
       window.clearTimeout(this.winTimer);
       window.clearTimeout(this.winHideTimer);
       banner.classList.remove('play-win', 'is-exiting');

@@ -1,14 +1,16 @@
 .answer-win {
   position: fixed;
   z-index: 1000;
-  inset: auto auto max(24px, env(safe-area-inset-bottom)) 50%;
+  inset: auto auto calc(max(24px, env(safe-area-inset-bottom)) + var(--answer-viewport-bottom, 0px)) var(--answer-viewport-center, 50%);
   transform: translateX(-50%);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 24px;
   width: max-content;
-  max-width: calc(100% - 32px);
+  max-width: calc(var(--answer-viewport-width, 100%) - 32px);
+  box-sizing: border-box;
+  max-height: calc(var(--answer-viewport-height, 100dvh) - 48px);
   padding: 18px 30px;
   border: 0;
   border-radius: 999px;
@@ -16,11 +18,11 @@
   color: #fff;
   box-shadow: 0 6px 20px rgb(32 59 57 / 16%);
   text-align: center;
-  pointer-events: none;
+  pointer-events: auto;
 }
 .answer-win[hidden] { display: none; }
 .answer-win.is-learning { background: #d84740; }
-.answer-win-copy { display: grid; min-width: 0; gap: 5px; }
+.answer-win-copy { display: grid; min-width: 0; max-height: calc(var(--answer-viewport-height, 100dvh) - 84px); overflow-y: auto; gap: 5px; }
 .answer-win-label { font-family: inherit; font-size: clamp(1.3rem, 4vw, 1.7rem); font-weight: 800; line-height: 1.2; }
 .answer-win-detail { max-width: 32rem; font-size: 1rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
 .answer-win-icon { flex: 0 0 auto; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 3.4rem; font-weight: 900; line-height: 1; }
