@@ -5,7 +5,7 @@ const app=initializeApp({apiKey:'AIzaSyAYu4teVOnU2Hzg_ImPRGxMIiCu7gMOwQg',authDo
 const auth=getAuth(app),db=getFirestore(app),target=doc(db,'calendar','calendar'),answersTarget=doc(db,'japanese','japan');
 const main=document.querySelector('main'),link=document.querySelector('#owner-login'),status=document.querySelector('#owner-status');
 const keys=Object.values(window.PracticeState.keys),memory=new Map(),confirmed=new Map(),pending=new Map(),owned=new Set();
-let ready=false,booted=false,booting=false,saving=false,failed=false,generation=0,unsubscribe,timer,reloadNeeded=false,conflicted=false,reloading=false,errorText='',saveWaiters=[];
+let ready=false,booted=false,booting=false,saving=false,failed=false,generation=0,unsubscribe,timer,maxTimer,reloadNeeded=false,conflicted=false,reloading=false,errorText='',saveWaiters=[];
 const owner=user=>user?.email?.toLowerCase()==='maxbye@gmail.com'&&user.emailVerified;
 main.inert=true;
 function render(){
@@ -18,6 +18,11 @@ window.PracticeSync={fail};
 function backup(){
  try{const key='practice-unsaved-v1:'+auth.currentUser?.uid;if(pending.size)localStorage.setItem(key,JSON.stringify([...pending]));else localStorage.removeItem(key);}catch{/* Keep pending edits in memory; never fall back to stale device history. */}
 }
+function scheduleSave(){
+ clearTimeout(timer);timer=setTimeout(flush,1500);
+ // Continuous typing still checkpoints eventually; navigation flushes sooner.
+ if(!maxTimer)maxTimer=setTimeout(flush,10000);
+}
 window.PracticeStorage={
  getItem:key=>memory.get(key)??null,
  setItem(key,value){
@@ -26,14 +31,15 @@ window.PracticeStorage={
   value=String(value);if(memory.get(key)===value)return;
   const base=pending.get(key)?.base??confirmed.get(key)?.revision??null;
   memory.set(key,value);pending.set(key,{value,base,baseValue:pending.get(key)?.baseValue??confirmed.get(key)?.value??null});backup();render();
-  clearTimeout(timer);timer=setTimeout(flush,80);
+  scheduleSave();
  },
  removeItem(key){
   if(!ready||failed||!navigator.onLine){render();return;}
   if(!keys.includes(key))throw new Error('Unknown practice store');
+  if(!memory.has(key)&&!pending.has(key))return;
   const base=pending.get(key)?.base??confirmed.get(key)?.revision??null;
   memory.delete(key);pending.set(key,{value:null,base,baseValue:pending.get(key)?.baseValue??confirmed.get(key)?.value??null});backup();render();
-  clearTimeout(timer);timer=setTimeout(flush,80);
+  scheduleSave();
  },
 };
 function observe(data){
@@ -52,6 +58,7 @@ function observe(data){
  if(foreign){if(saving||pending.size)reloadNeeded=true;else location.reload();}
 }
 async function flush(){
+ clearTimeout(timer);clearTimeout(maxTimer);maxTimer=undefined;
  if(saving)return new Promise(resolve=>saveWaiters.push(resolve));
  if(failed||!ready||!owner(auth.currentUser)||!navigator.onLine){render();return;}
  const token=generation,uid=auth.currentUser.uid;saving=true;render();
@@ -68,7 +75,9 @@ async function flush(){
      states[key]={value:change.value,revision:revisions.get(key)};
     }
     const projected=window.PracticeState.project(data,states);
-    transaction.set(target,{...data,...projected,practiceState:states,updatedAt:serverTimestamp()});
+    const patch={...projected,practiceState:states,updatedAt:serverTimestamp()};
+    // Replace owned fields atomically without uploading journals or timer history.
+    transaction.set(target,patch,{mergeFields:Object.keys(patch)});
    });
    if(token!==generation)return;
    for(const [key,change]of batch){
@@ -88,7 +97,7 @@ async function boot(){
   await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=source.dataset.practiceSrc;script.onload=resolve;script.onerror=reject;document.head.appendChild(script);});
  }
  booted=true;booting=false;
- if(document.body.dataset.practiceApp==='japanese')await import('./firebase-answers.js?v=cloud-truth-1');
+ if(document.body.dataset.practiceApp==='japanese')await import('./firebase-answers.js?v=save-health-1');
 }
 async function connect(user){
  const token=++generation;unsubscribe?.();ready=false;render();
@@ -121,7 +130,8 @@ async function connect(user){
     if(quest.listeningNoRepeatVersion===1)return;
     const value=window.PracticeState.migrateListening(quest,archive.data()?.correctAnswers||{});
     const states={...current.practiceState,[questKey]:{value:JSON.stringify(value),revision:crypto.randomUUID()}};
-    transaction.set(target,{...current,...window.PracticeState.project(current,states),practiceState:states,updatedAt:serverTimestamp()});
+    const patch={...window.PracticeState.project(current,states),practiceState:states,updatedAt:serverTimestamp()};
+    transaction.set(target,patch,{mergeFields:Object.keys(patch)});
    });
    snapshot=await getDocFromServer(target);data=snapshot.data()||{};
   }
@@ -150,6 +160,7 @@ link.addEventListener('click',async event=>{
 });
 onAuthStateChanged(auth,connect,()=>fail('Sign-in is unavailable. Reload to retry.'));
 window.addEventListener('offline',render);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&pending.size)void flush();});
 window.addEventListener('online',()=>{if(!booted){void connect(auth.currentUser);return;}reloadNeeded=true;render();if(!pending.size&&!saving){reloading=true;location.reload();}else if(!failed)void flush();});
 window.addEventListener('beforeunload',event=>{if(!reloading&&(pending.size||saving)){event.preventDefault();event.returnValue='';}});
 document.addEventListener('click',async event=>{

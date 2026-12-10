@@ -104,6 +104,12 @@ test('a delayed record does not replace a newer device result',async()=>{
  firebase.signIn();await settle();
  assert.equal(firebase.data.correctAnswers.katakana[words[0].id].attemptId,'newer-device');assert.equal(firebase.writes,0);assert.equal(q.pending().length,0);
 });
+
+test('an already saved answer revision is acknowledged without another write',async()=>{
+ const env=environment(),q=env.context.JapaneseCloud;q.record('katakana',words[0],{},true);const record=q.pending()[0],firebase=connect(env);
+ firebase.data.correctAnswers.katakana={[record.id]:structuredClone(record)};firebase.signIn();await settle();
+ assert.equal(firebase.writes,0);assert.equal(q.pending().length,0);
+});
 test('offline grading waits for reconnection and keeps existing progress and stamp keys untouched',async()=>{
  const saved=new Map([['katakana-quest-progress-v1','existing-progress'],['practice-checkins-v1','existing-stamps']]);
  const env=environment(saved),firebase=connect(env);env.context.navigator.onLine=false;firebase.signIn();

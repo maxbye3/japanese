@@ -120,3 +120,7 @@ Pending writes show **Saving…** until the server confirms them. Rejected write
 First-use migration preserves the counts and stamps already in Firebase and the previously requested Gettysburg completion on 5 December 2026. It cannot reconstruct drafts or attempts that were never saved to Firebase. The old browser keys remain intact for recovery.
 
 Use the owner-only `/calendar/calendar` rule as documented in the [Calendar repository](https://github.com/maxbye3/cal), in addition to the existing `/japanese/japan` rule above. Run `node --test tests/firebase-state-sync.test.cjs tests/practice-state.test.cjs tests/cloud-answers.test.cjs tests/katakana-accuracy.test.cjs tests/daily-success-counts.test.cjs tests/burns-activity.test.cjs` for the affected flows. Authenticated production permissions require the owner to sign in; browser integration tests use a simulated Firebase SDK without accessing private production records.
+
+## Firebase write limits
+
+Practice updates are batched after 1.5 seconds without changes, with a maximum 10-second checkpoint during continuous typing. Unchanged values do not queue writes. Navigating to another app or hiding the page flushes pending progress. Answer archive retries happen on sign-in, reconnection, or another answer rather than on a polling timer; already saved revisions do not write again.

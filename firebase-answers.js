@@ -17,6 +17,7 @@ async function flush() {
       await runTransaction(db, async transaction => {
         const snapshot = await transaction.get(target);
         const current = snapshot.data()?.correctAnswers?.[record.category]?.[record.id];
+        if (current?.revision === record.revision) return;
         // A delayed device must not replace a newer result. A correction belongs to its attempt.
         if (current && current.updatedAt > record.updatedAt) return;
         if (!record.correct && current?.attemptId !== record.attemptId) return;
@@ -43,5 +44,5 @@ onAuthStateChanged(auth, user => {
 });
 window.addEventListener('japanese:cloud-answers', () => { render(); if (!saving) void flush(); });
 window.addEventListener('online', flush);
-window.setInterval(() => { if (queue.pending().length) void flush(); }, 30000);
+// Retry on reconnect, sign-in, or the next answer; never poll a failing write.
 render();
