@@ -15,7 +15,7 @@ for(const understood of [true,false])test(`one ${understood?'Correct':'Wrong'} c
 test('the tenth grade immediately shows the summary and earns one stamp',()=>{
  const app=launch();for(let i=0;i<10;i++){compare(app);app.marks[i===9?1:0].listeners.click();}
  assert.equal(app.els['listening-done'].hidden,false);assert.match(app.els['listening-summary'].textContent,/9 of 10/);
- assert.equal(app.els['nav-stamp-count'].textContent,'1');assert.equal(app.els['listening-next'].hidden,true);
+ assert.ok(app.state().listeningCompletedDays.includes('2026-10-16'));assert.equal(app.els['listening-next'].hidden,true);
 });
 test('stale grading after midnight cannot skip or grade the new first phrase',()=>{
  const clock={now:localDay(0,23,59)};const app=launch({clock});compare(app);

@@ -11,6 +11,8 @@ const source = fs.readFileSync(path.join(root, 'katakana.js'), 'utf8');
 const phrases = vm.runInNewContext(source.slice(source.indexOf('  const PHRASES ='), source.indexOf('  const STORAGE_KEY')) + '\nPHRASES');
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'japanese-listening-'));
 const output = path.join(root, 'assets/listening');
+const overwrite = process.argv.includes('--overwrite');
+const selected = phrases.filter(phrase => overwrite || !fs.existsSync(path.join(output, phrase.id + '.mp3')));
 const python = process.env.LISTENING_TTS_PYTHON || 'python3';
 
 async function generate(phrase) {
@@ -28,7 +30,7 @@ async function generate(phrase) {
 
 (async () => {
   try {
-    const queue = [...phrases];
+    const queue = [...selected];
     const results = await Promise.allSettled(Array.from({ length: 4 }, async () => {
       while (queue.length) await generate(queue.shift());
     }));
@@ -36,10 +38,10 @@ async function generate(phrase) {
     if (failure) throw failure.reason;
     // Keep the current bank intact unless all replacement clips were generated.
     fs.mkdirSync(output, { recursive: true });
-    for (const phrase of phrases) {
+    for (const phrase of selected) {
       fs.copyFileSync(path.join(temporary, phrase.id + '.mp3'), path.join(output, phrase.id + '.mp3'));
     }
-    console.log(`Generated ${phrases.length} Nanami neural listening clips.`);
+    console.log(`Generated ${selected.length} Nanami neural listening clips.`);
   } finally {
     fs.rmSync(temporary, { recursive: true, force: true });
   }

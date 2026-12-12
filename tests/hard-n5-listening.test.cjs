@@ -7,12 +7,12 @@ const source = fs.readFileSync(require('node:path').join(__dirname,'../katakana.
 const phrases = vm.runInNewContext(source.slice(source.indexOf('  const PHRASES ='),source.indexOf('  const STORAGE_KEY'))+'\nPHRASES');
 const event = {preventDefault(){}};
 
-test('all 60 exercises are new, unique, longer N5-style prompts with complete translations',()=>{
- assert.equal(phrases.length,60);
- assert.equal(new Set(phrases.map(p=>p.id)).size,60);
- assert.equal(new Set(phrases.map(p=>p.japanese)).size,60);
+test('all 120 exercises are new, unique, longer N5-style prompts with complete translations',()=>{
+ assert.equal(phrases.length,120);
+ assert.equal(new Set(phrases.map(p=>p.id)).size,120);
+ assert.equal(new Set(phrases.map(p=>p.japanese)).size,120);
  for(const phrase of phrases){
-  assert.match(phrase.id,/^n5-hard-\d{2}$/);
+  assert.match(phrase.id,/^n5-hard-\d{2,3}$/);
   assert.ok(phrase.japanese.length>=17,phrase.id);
   assert.match(phrase.japanese,/。$/);
   assert.ok(phrase.meaning.length>30,phrase.id);
@@ -39,16 +39,16 @@ test('a completed retired session still contributes its stamp when switched to t
  const saved=new Map([[key,JSON.stringify({listeningSession:{date:'2026-10-15',phraseIds:[],answers:Array.from({length:10},()=>({id:'repeat',gotIt:true}))}})]]);
  const app=launch({saved});assert.ok(app.state().listeningCompletedDays.includes('2026-10-15'));
 });
-test('six completed daily sets retire all sixty phrases permanently',()=>{
+test('twelve completed daily sets retire all 120 phrases permanently',()=>{
  const saved=new Map(),seen=new Set();
- for(let day=0;day<6;day++){
+ for(let day=0;day<12;day++){
   const app=launch({saved,clock:{now:localDay(day)}});
   const ids=app.state().listeningSession.phraseIds;assert.equal(new Set(ids).size,10);
   ids.forEach(id=>{assert.ok(!seen.has(id));seen.add(id);});
   for(let i=0;i<10;i++){app.els['listening-input'].value='translation';app.els['listening-form'].listeners.submit(event);app.marks[0].listeners.click();}
  }
- assert.equal(seen.size,60);
- const next=launch({saved,clock:{now:localDay(6)}}).state().listeningSession.phraseIds;
+ assert.equal(seen.size,120);
+ const next=launch({saved,clock:{now:localDay(12)}}).state().listeningSession.phraseIds;
  assert.equal(next.length,0);
 });
 test('new N5 misses lead tomorrow’s set; reload keeps the same phrases and correctable previous answer',()=>{

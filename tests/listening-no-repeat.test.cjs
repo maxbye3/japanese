@@ -10,14 +10,14 @@ function grade(app, correct) {
 }
 test('correct phrases never return after exhaustion, reload or continuation; misses remain until corrected',()=>{
  const saved=new Map(),seen=new Set();let app;
- for(let day=0;day<6;day++){
+ for(let day=0;day<12;day++){
   app=launch({saved,clock:{now:localDay(day)}});
   for(const id of app.state().listeningSession.phraseIds){assert(!seen.has(id));seen.add(id);}
   for(let i=0;i<10;i++)grade(app,true);
  }
  // Correct the last grade to wrong: only this phrase may reappear.
  app.els['listening-grade-override'].listeners.click();
- app=launch({saved,clock:{now:localDay(6)}});
+ app=launch({saved,clock:{now:localDay(12)}});
  assert.equal(app.state().listeningSession.phraseIds.length,1);
  assert.equal(app.els['listening-step'].textContent,'Phrase 1 of 1');
  grade(app,true);
@@ -29,11 +29,11 @@ test('correct phrases never return after exhaustion, reload or continuation; mis
  app.els['listening-restart'].listeners.click();
  assert.equal(app.state().listeningSession.phraseIds.length,1);
  grade(app,true);
- app=launch({saved,clock:{now:localDay(7)}});
+ app=launch({saved,clock:{now:localDay(13)}});
  assert.deepEqual(app.state().listeningSession.phraseIds,[]);
  assert.equal(app.els['listening-form'].hidden,true);
  assert.equal(app.els['listening-restart'].hidden,true);
- assert.equal(seen.size,60);
+ assert.equal(seen.size,120);
 });
 test('Firebase archive migration restores previously cycled correct IDs and removes them from an active repeat set',()=>{
  const original=launch({random:0}).state();const ids=original.listeningSession.phraseIds;
