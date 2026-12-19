@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#2c3e50" />
     <title>Max's Japanese Listening Website</title>
     <link rel="icon" href="favicon.svg?v=1" type="image/svg+xml" />
-    <link rel="stylesheet" href="katakana.css?v=flat-feedback-2" />
+    <link rel="stylesheet" href="katakana.css?v=missed-review-1" />
     <link rel="stylesheet" href="practice-win.css?v=keyboard-feedback-1" />
     <link rel="stylesheet" href="practice-switcher.css?v=icons-2" />
     <link rel="stylesheet" href="app-ui.css?v=calendar-app-1" />
@@ -205,14 +205,35 @@
       <span id="kanji-tooltip-meaning"></span>
       <small>Character meaning — a word’s meaning can differ.</small>
     </div>
+    <dialog id="listening-miss" class="missed-review" aria-labelledby="listening-miss-title">
+      <h2 id="listening-miss-title">Listening review</h2>
+      <p id="listening-miss-japanese" class="listening-japanese" lang="ja"></p>
+      <p id="listening-miss-meaning"></p>
+      <p id="listening-miss-audio-status" class="audio-status" role="status"></p>
+      <form method="dialog" class="missed-review-actions">
+        <button id="listening-miss-replay" class="primary-button" type="button" autofocus>▶ Replay audio</button>
+        <button class="primary-button" type="submit">Continue</button>
+      </form>
+    </dialog>
+    <dialog id="kanji-miss" class="missed-review" aria-labelledby="kanji-miss-title">
+      <h2 id="kanji-miss-title">Kanji review</h2>
+      <p id="kanji-miss-sign" class="listening-japanese" lang="ja"></p>
+      <p id="kanji-miss-reading" lang="ja"></p>
+      <p id="kanji-miss-meaning"></p>
+      <dl id="kanji-miss-characters" class="missed-review-characters"></dl>
+      <p><strong>Hint</strong> <span id="kanji-miss-hint"></span></p>
+      <form method="dialog" class="missed-review-actions">
+        <button class="primary-button" type="submit" autofocus>Continue</button>
+      </form>
+    </dialog>
     <script data-practice-src="cloud-answers.js?v=1"></script>
 
     <script data-practice-src="practice-ui.js?v=keyboard-feedback-1"></script>
     <script data-practice-src="kanji-meanings.js?v=120-listening-1"></script>
     <script data-practice-src="kanji-tooltips.js?v=kanji-tooltips"></script>
     <script data-practice-src="japanese-audio.js?v=nanami-1"></script>
-    <script data-practice-src="katakana.js?v=120-listening-1"></script>
-    <script data-practice-src="kanji.js?v=cloud-truth-1"></script>
+    <script data-practice-src="katakana.js?v=missed-review-1"></script>
+    <script data-practice-src="kanji.js?v=missed-review-1"></script>
   <footer class="owner-footer"><a href="#sign-in" id="owner-login">I am max</a><span id="owner-status" role="status" aria-live="polite">Sign in to load your progress.</span></footer>
 <script src="practice-state.js?v=listening-no-repeat-1"></script><script type="module" src="firebase-progress.js?v=save-health-1"></script>
 </body>

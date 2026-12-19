@@ -971,6 +971,29 @@
     window.JapaneseAudio.playListening(phrase, setAudioStatus);
   }
 
+  const listeningMiss = document.querySelector('#listening-miss');
+  const listeningMissStatus = document.querySelector('#listening-miss-audio-status');
+  let missedPhrase = null;
+
+  function showListeningMiss(phrase) {
+    missedPhrase = phrase;
+    document.querySelector('#listening-miss-japanese').textContent = phrase.japanese;
+    document.querySelector('#listening-miss-meaning').textContent = phrase.meaning;
+    listeningMissStatus.textContent = '';
+    listeningMiss.showModal();
+  }
+
+  document.querySelector('#listening-miss-replay').addEventListener('click', () => {
+    if (!listeningMiss.open || !missedPhrase) return;
+    window.JapaneseAudio.playListening(missedPhrase, (message) => {
+      listeningMissStatus.textContent = message;
+    });
+  });
+  listeningMiss.addEventListener('close', () => {
+    missedPhrase = null;
+    stopListeningAudio();
+  });
+
   function renderListeningReview() {
     const saved = state.listeningReview
       .filter((answer) => answer && typeof answer.id === 'string')
@@ -1018,8 +1041,9 @@
     const session = getListeningSession();
     const answer = session.answers.at(-1);
     if (!answer) return;
+    const phrase = PHRASES.find((entry) => entry.id === answer.id);
     answer.gotIt = !answer.gotIt;
-    window.JapaneseCloud?.record('listening', PHRASES.find(entry => entry.id === answer.id), answer, answer.gotIt);
+    window.JapaneseCloud?.record('listening', phrase, answer, answer.gotIt);
     state.completedListeningPhrases = state.completedListeningPhrases.filter(id => id !== answer.id);
     if (answer.gotIt) state.completedListeningPhrases.push(answer.id);
     answer.manuallyGraded = true;
@@ -1032,6 +1056,10 @@
       elements.listeningRestart.hidden = !PHRASES.some(phrase => !state.completedListeningPhrases.includes(phrase.id));
       const understood = session.answers.filter((entry) => entry.gotIt).length;
       elements.listeningSummary.textContent = `You marked ${understood} of ${session.phraseIds.length} as understood. Correct phrases will not be asked again. Continue with saved misses and unseen phrases, if any remain.`;
+    }
+    if (!answer.gotIt) {
+      stopListeningAudio();
+      showListeningMiss(phrase);
     }
   });
 
@@ -1126,10 +1154,10 @@
     saveState();
     stopListeningAudio();
     renderListening();
+    if (elements.listeningDone.hidden) elements.listeningPlay.focus();
+    else elements.listeningRestart.focus();
     if (gotIt) window.PracticeUI.win();
-    else window.PracticeUI.notice(phrase.meaning);
-    if (session.answers.length === LISTENING_SIZE) elements.listeningRestart.focus();
-    else elements.listeningPlay.focus();
+    else showListeningMiss(phrase);
   }
 
   function renderQuestion() {

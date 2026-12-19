@@ -178,6 +178,34 @@ h2 { margin-bottom: 0; font-size: clamp(26px, 4vw, 39px); letter-spacing: -.05em
 .listening-transcript .transcript-label { margin: 0 0 6px; color: var(--muted); font-size: 12px; font-weight: 700; }
 .listening-japanese { margin: 0 0 14px; font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; font-size: clamp(21px, 4vw, 28px); line-height: 1.7; }
 .listening-japanese .kanji-character { display: inline-block; min-width: 32px; min-height: 44px; }
+
+.missed-review {
+  width: min(28rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  padding: clamp(1rem, 4vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  overflow-wrap: anywhere;
+}
+.missed-review::backdrop { background: rgb(32 59 57 / 48%); }
+.missed-review h2 { margin: 0 0 1rem; font-size: 1.2rem; }
+.missed-review p { margin: 0 0 .75rem; }
+.missed-review .audio-status { text-align: start; }
+.missed-review .audio-status:empty { margin: 0; }
+.missed-review-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.missed-review-actions button { flex: 1 1 8rem; }
+.missed-review-characters {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: .35rem .75rem;
+  margin: 1rem 0;
+}
+.missed-review-characters:empty { display: none; }
+.missed-review-characters dt { font-weight: 700; }
+.missed-review-characters dd { margin: 0; }
 .listening-done { display: grid; justify-items: center; gap: 13px; padding: 35px 0 10px; text-align: center; }
 .done-mark { color: var(--coral); font-size: 55px; line-height: 1; }
 .listening-done h3 { margin: 0; font-size: 27px; }

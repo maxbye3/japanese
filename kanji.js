@@ -321,6 +321,26 @@
   let state = loadState();
   let correctionTarget = null;
 
+  function showKanjiMiss(sign) {
+    document.querySelector('#kanji-miss-sign').textContent = sign.text;
+    document.querySelector('#kanji-miss-reading').textContent = sign.reading;
+    document.querySelector('#kanji-miss-meaning').textContent = sign.meaning;
+    document.querySelector('#kanji-miss-hint').textContent = CLUES[sign.id];
+    const meanings = window.KANJI_MEANINGS;
+    const rows = [];
+    for (const character of new Set(sign.text)) {
+      if (!Object.hasOwn(meanings, character)) continue;
+      const term = document.createElement('dt');
+      term.lang = 'ja';
+      term.textContent = character;
+      const definition = document.createElement('dd');
+      definition.textContent = meanings[character];
+      rows.push(term, definition);
+    }
+    document.querySelector('#kanji-miss-characters').replaceChildren(...rows);
+    document.querySelector('#kanji-miss').showModal();
+  }
+
   function loadState() {
     try {
       const saved = JSON.parse((window.PracticeStorage || localStorage).getItem(STORAGE_KEY) || '{}');
@@ -628,6 +648,7 @@
     if (round) {
       const sign = SIGNS.find((entry) => entry.id === round.ids[round.index]);
       let reading = null;
+      let missed = false;
       if (round.answers.some((answer) => answer.id === sign.id)) {
         if (round.index + 1 < round.ids.length) round.index += 1;
         else state.reviewSession = null;
@@ -646,11 +667,12 @@
         if (round.index + 1 < round.ids.length) round.index += 1;
         else state.reviewSession = null;
         if (answer.correct) window.PracticeUI.win();
-        else window.PracticeUI.notice(`${sign.text} = ${sign.meaning}`);
+        else missed = true;
       }
       save();
       render();
       if (reading) window.JapaneseAudio.speak(reading);
+      if (missed) showKanjiMiss(sign);
       return;
     }
     const sign = SIGNS.find((entry) => entry.id === day.currentId);
@@ -673,7 +695,7 @@
     render();
     window.JapaneseAudio.speak(sign.reading);
     if (answer.correct) window.PracticeUI.win();
-    else window.PracticeUI.notice(`${sign.text} = ${sign.meaning}`);
+    else showKanjiMiss(sign);
   }
   elements.form.addEventListener('submit', submitAnswer);
   document.querySelector('#kanji-dont-know').addEventListener('click', (event) => { elements.input.value = ''; submitAnswer(event, true); });
@@ -685,8 +707,9 @@
     }
     if (!correctionTarget) return;
     const { answer, reviewing } = correctionTarget;
+    const sign = SIGNS.find((entry) => entry.id === answer.id);
     answer.correct = !answer.correct;
-    window.JapaneseCloud?.record('kanji', SIGNS.find(entry => entry.id === answer.id), answer, answer.correct);
+    window.JapaneseCloud?.record('kanji', sign, answer, answer.correct);
     answer.manuallyGraded = true;
     state.lastGrade = { date: state.day.date, reviewing, answer };
     state.review = state.review.filter((entry) => entry && entry.id !== answer.id);
@@ -699,6 +722,7 @@
       elements.input.value = typed;
       elements.input.focus();
     }
+    if (!answer.correct) showKanjiMiss(sign);
   });
 
   elements['hint-button'].addEventListener('click', () => {

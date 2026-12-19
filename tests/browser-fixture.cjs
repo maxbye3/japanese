@@ -57,6 +57,14 @@ function launch({ cloud, saved = new Map(), clock = { now: localDay(0) }, random
   const els = Object.fromEntries(tags.map((match) => {
     const item = element();
     item.hidden = /\shidden(?:[\s=>])/.test(match[0]);
+    if (match[0].startsWith('<dialog ')) {
+      item.open = false;
+      item.showModal = () => { item.open = true; };
+      item.close = () => {
+        item.open = false;
+        item.dispatchEvent({ type: 'close' });
+      };
+    }
     return [match[1], item];
   }));
   const tabs = ['quest', 'listening', 'kanji', 'calendar'].map((view) => {
