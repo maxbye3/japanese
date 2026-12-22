@@ -11,16 +11,21 @@
     <link rel="stylesheet" href="practice-switcher.css?v=icons-2" />
     <link rel="stylesheet" href="app-ui.css?v=calendar-app-1" />
   <link rel="stylesheet" href="cloud-owner.css?v=1">
+<link rel="stylesheet" href="app-switcher.css">
 </head>
   <body class="cloud-loading" data-practice-app="japanese">
+  <nav class="app-switcher" aria-label="Apps">
+    <a href="https://maxbye3.github.io/Todos/" aria-label="Todos" title="Todos"><svg aria-hidden="true"><use href="app-switcher.svg#todos"></use></svg></a>
+    <a href="https://maxbye.co/cal/" aria-label="Calendar" title="Calendar"><svg aria-hidden="true"><use href="app-switcher.svg#cal"></use></svg></a>
+    <a href="https://maxbye.co/pomodoro/" aria-label="Pomodoro" title="Pomodoro"><svg aria-hidden="true"><use href="app-switcher.svg#pomodoro"></use></svg></a>
+    <a href="https://maxbye.co/health/" aria-label="Health" title="Health"><svg aria-hidden="true"><use href="app-switcher.svg#health"></use></svg></a>
+    <a href="https://maxbye.co/solar/" aria-label="Solar" title="Solar"><svg aria-hidden="true"><use href="app-switcher.svg#solar"></use></svg></a>
+  </nav>
+
     <div id="answer-win" class="answer-win" role="status" aria-live="polite" aria-atomic="true" hidden></div>
     <main class="app-shell" inert>
       <div class="navigation-strip">
-      <nav class="practice-switcher" aria-label="Choose what to learn">
-        <a href="./" aria-current="page" aria-label="Japanese"><span class="practice-switch-icon" aria-hidden="true">カ</span></a>
-        <a href="haggis/" aria-label="Address to a Haggis"><span class="practice-switch-icon" aria-hidden="true"><img src="haggis/haggis.svg" width="26" height="26" alt="" /></span></a>
-      <a href="/cal/" aria-label="Calendar"><span class="practice-switch-icon" aria-hidden="true"><img src="assets/calendar.svg" width="26" height="26" alt="" /></span></a>
-      </nav>
+      <nav class="practice-switcher practice-destination" aria-label="Practice"><a href="haggis/" aria-label="Address to a Haggis" title="Address to a Haggis"><span class="practice-switch-icon"><img src="haggis/haggis.svg" width="26" height="26" alt=""></span></a></nav>
 
 
       <nav class="view-tabs" aria-label="Practice views">
