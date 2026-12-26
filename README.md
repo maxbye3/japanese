@@ -50,7 +50,7 @@ Answer feedback follows the visible viewport on phones, so corrections stay abov
 
 Listening is now entirely Hard N5, with 120 exercises. Kanji has 30 beginner entries; new kanji selection favours those basics with a 70% chance whenever eligible basics remain. Kanji avoids repeats among new signs, and saved misses return in review.
 
-Both apps link to the separate calendar app. Opening or interacting with Burns earns a daily Scottish stamp and counts towards the shared practice streak. Historical Gettysburg hats, completions, Japanese stamps, check-ins and rewards are preserved. Gettysburg’s special completion stamp is dated 5 December 2026.
+Both apps link to the separate calendar app. Logging Scottish accent practice or checking remembered words on the Burns page earns a daily Scottish stamp and counts towards the shared practice streak. Historical Gettysburg hats, completions, Japanese stamps, check-ins and rewards are preserved. Gettysburg’s special completion stamp is dated 5 December 2026.
 
 Run `node --test tests/practice-flow.test.cjs` for the new answer-flow regression checks. Older tests describing a separate result/Next screen or the smaller beginner bank predate this flow.
 

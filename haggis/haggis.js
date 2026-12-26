@@ -6,7 +6,7 @@
     'word-count', 'word-total', 'progress-track', 'progress-fill', 'progress-description', 'hint-count',
     'recitation-form', 'recitation', 'check-answer', 'answer-feedback', 'feedback-title', 'feedback-message',
     'two-word-hint', 'hint-words', 'completion', 'completion-message', 'write-again', 'see-calendar',
-    'start-over', 'piece-tab', 'piece-view', 'finished-poem'];
+    'mark-burns-practice', 'burns-stamp-status', 'start-over', 'piece-tab', 'piece-view', 'finished-poem'];
   const el = Object.fromEntries(ids.map((id) => [id, document.getElementById(id)]));
   let state;
   let countsStorageError = false;
@@ -95,6 +95,7 @@
       } catch { countsStorageError = true; el['storage-notice'].hidden = false; }
     }
     save();
+    if (result.matched > 0) recordPractice();
     renderProgress(result);
     showFeedback(result);
     renderCompletion(result.awarded);
@@ -118,20 +119,25 @@
     el.recitation.focus();
   }
 
-  // A visit counts, and every later interaction can credit a new local day.
-  // Recording activity never changes the draft or requires a checked/correct answer.
-  function recordInteraction() {
-    try { const key = core.dayKey();
-      const days = JSON.parse((window.PracticeStorage || localStorage).getItem('burns-activity-v1') || '{}') || {};
-      if (!days[key]) { days[key] = true; (window.PracticeStorage || localStorage).setItem('burns-activity-v1', JSON.stringify(days)); } }
-    catch { el['storage-notice'].hidden = false; }
+  function recordPractice() {
+    const storage = window.PracticeStorage || localStorage;
+    const today = core.dayKey();
+    const status = el['burns-stamp-status'];
+    try {
+      const days = JSON.parse(storage.getItem('burns-activity-v1') || '{}') || {};
+      if (days[today]) {
+        status.textContent = 'Today’s Burns stamp is already recorded.';
+        return;
+      }
+      days[today] = true;
+      storage.setItem('burns-activity-v1', JSON.stringify(days));
+      status.textContent = 'Today’s Burns stamp is recorded.';
+    } catch {
+      status.textContent = 'Couldn’t save today’s Burns stamp. Try again.';
+    }
   }
-  ['pointerdown', 'click', 'keydown', 'focusin', 'input', 'submit'].forEach((type) => {
-    document.addEventListener(type, recordInteraction, { capture: true, passive: true });
-  });
-  document.addEventListener('scroll', recordInteraction, { capture: true, passive: true });
-  window.addEventListener('focus', recordInteraction);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) recordInteraction(); });
+
+  el['mark-burns-practice'].addEventListener('click', recordPractice);
 
   el.recitation.addEventListener('input', () => {
     if (finished()) return;
@@ -171,5 +177,4 @@
   if (state.draft.checkedText) showFeedback(core.inspect(state.draft.checkedText));
   renderCompletion();
   save();
-  recordInteraction();
 })();

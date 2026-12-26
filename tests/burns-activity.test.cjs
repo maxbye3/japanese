@@ -19,36 +19,43 @@ function launch(saved = new Map()) {
  class ClockDate extends Date {constructor(...args){super(...(args.length?args:[clock.now]));}}
  const context=vm.createContext({window,document,Date:ClockDate,localStorage:{getItem:k=>saved.get(k)??null,setItem:(k,v)=>saved.set(k,v)},crypto:require('node:crypto').webcrypto,requestAnimationFrame:fn=>fn()});
  for(const file of ['practice-ui.js','haggis/poem.js','haggis/core.js','haggis/haggis.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
- return {clock,saved,els,document,emit(name,type,event={}){for(const fn of listeners[name+':'+type]||[])fn(event);},days:()=>JSON.parse(saved.get('burns-activity-v1'))};
+ return {clock,saved,els,document,emit(name,type,event={}){for(const fn of listeners[name+':'+type]||[])fn(event);},days:()=>JSON.parse(saved.get('burns-activity-v1') || '{}')};
 }
 test('Burns has native links to the sole shared calendar and no separate calendar markup',()=>{
  assert.doesNotMatch(html,/id="(?:calendar-view|calendar-grid|previous-month|next-month)"/);
  assert.match(html,/<a id="calendar-tab"[^>]+href="\/cal\/"/);
  assert.match(html,/<a id="see-calendar"[^>]+href="\/cal\/"/);
 });
-test('opening an empty Burns page earns a daily stamp without changing saved Japanese work',()=>{
- const saved=new Map([['katakana-quest-progress-v1','{"days":{"2026-11-08":{"completed":true}}}']]);
- const original=saved.get('katakana-quest-progress-v1');const app=launch(saved);
+test('opening or browsing Burns does not earn a stamp',()=>{
+ const app=launch();
+ app.emit('window','focus');
+ app.emit('piece-tab','click');
+ app.emit('document','click');
+ assert.deepEqual(app.days(),{});
+});
+
+test('manual practice earns one stamp per local day without changing poem progress',()=>{
+ const app=launch();
+ app.els.recitation.value='Fair fa';
+ app.emit('recitation','input');
+ const draft=app.saved.get('burns-practice-v1');
+ app.emit('mark-burns-practice','click');
+ app.emit('mark-burns-practice','click');
  assert.deepEqual(app.days(),{'2026-11-08':true});
- assert.equal(app.els.recitation.value,'');
- assert.equal(app.saved.get('katakana-quest-progress-v1'),original);
- assert.equal(JSON.parse(saved.get('burns-practice-v1')).completions.length,0);
- launch(saved);assert.deepEqual(app.days(),{'2026-11-08':true});
-});
-for(const type of ['pointerdown','click','keydown','focusin','input','submit','scroll','visibilitychange'])test(`${type} after midnight credits the next day, once, even with a blank draft`,()=>{
- const app=launch();app.clock.now+=24*60*60*1000;
- app.emit('document',type);app.emit('document',type);
+ assert.match(app.els['burns-stamp-status'].textContent,/already recorded/);
+ assert.equal(app.saved.get('burns-practice-v1'),draft);
+ assert.equal(words(app,'2026-11-08'),0);
+ app.clock.now+=86400000;
+ app.emit('mark-burns-practice','click');
  assert.deepEqual(app.days(),{'2026-11-08':true,'2026-11-09':true});
- assert.equal(app.els.recitation.value,'');
 });
-test('returning focus to Burns earns the new local day',()=>{
- const app=launch();app.clock.now+=24*60*60*1000;app.emit('window','focus');
- assert.equal(app.days()['2026-11-09'],true);
-});
-test('hidden tabs do not earn a new day from visibilitychange alone',()=>{
- const app=launch();app.clock.now+=24*60*60*1000;
- app.document.hidden=true;app.emit('document','visibilitychange');
- assert.equal(app.days()['2026-11-09'],undefined);
+
+test('checking remembered words still earns a stamp',()=>{
+ const app=launch();
+ check(app,'');
+ assert.deepEqual(app.days(),{});
+ check(app,'Fair fa');
+ assert.deepEqual(app.days(),{'2026-11-08':true});
 });
 
 test('old Gettysburg bookmarks move to Burns while historical progress stays untouched',()=>{
